@@ -1,0 +1,42 @@
+name: Deploy project site
+
+# Manual only while in the workspace phase. Switch to `push: branches: [main]` at release.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp -r site/. _site/
+          mkdir -p _site/sims && cp workspace/sim/*.html _site/sims/ && (cp sims/*.html _site/sims/ 2>/dev/null || true)
+          if [ -f paper/symbiotic-drone-perspective.pdf ]; then cp paper/symbiotic-drone-perspective.pdf _site/; fi
+          if [ -d media ]; then mkdir -p _site/media && cp -r media/. _site/media/; fi
+          if [ -d paper/figures ]; then mkdir -p _site/figures && cp paper/figures/*.png _site/figures/ 2>/dev/null || true; fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

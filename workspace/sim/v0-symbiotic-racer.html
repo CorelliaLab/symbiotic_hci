@@ -56,6 +56,10 @@ main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);grid-
 .card td{padding:1px 10px 1px 0;vertical-align:top}
 .card td:first-child{color:var(--dim);white-space:nowrap}
 .card .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#caption{position:absolute;left:50%;transform:translateX(-50%);bottom:34px;max-width:min(560px,80%);background:#05080ccc;border:1px solid #2f4a63;border-radius:8px;padding:6px 10px;font-size:12.5px;line-height:1.4;text-align:center;pointer-events:none;display:none;z-index:2}
+#caption b{color:var(--cyan)}
+button.demo{background:#1d3550;border-color:#38d6f5}
+button.demo.on{background:var(--cyan);color:#05212a;border-color:var(--cyan)}
 kbd{font:600 11.5px ui-monospace,monospace;background:#1e2733;border:1px solid #3a4a60;border-radius:4px;padding:0 4px}
 @media (max-width:760px){body{overflow:auto}main{grid-template-columns:1fr;grid-template-rows:56vw auto 50vw;height:auto}#third{grid-column:1}#treePane svg{height:300px;flex:none}}
 </style>
@@ -67,6 +71,7 @@ kbd{font:600 11.5px ui-monospace,monospace;background:#1e2733;border:1px solid #
     <button id="bCal" class="go" title="Reaction-time probes, then one rating lap">Calibrate</button>
     <button id="bTrain" title="Laps with adaptive assist and cues">Train</button>
     <button id="bFree" title="Fly freely, nothing measured">Free fly</button>
+    <button id="bDemo" class="demo" title="Sit back and watch a simulated beginner learn">Watch demo</button>
   </div>
   <div class="grp"><span class="lbl">Assist</span>
     <button data-as="off">Off</button><button data-as="adaptive" class="on">Adaptive</button><button data-as="full">Full</button>
@@ -81,7 +86,7 @@ kbd{font:600 11.5px ui-monospace,monospace;background:#1e2733;border:1px solid #
   <div id="status">Press Calibrate to begin.</div>
 </header>
 <main>
-  <div class="pane" id="fpvPane"><canvas id="fpv"></canvas><div class="tag">FPV · pilot view</div>
+  <div class="pane" id="fpvPane"><canvas id="fpv"></canvas><div class="tag">FPV · pilot view</div><div id="caption"></div>
     <div class="overlay" id="help"><div class="card">
       <h2>Fly with a co-pilot that teaches</h2>
       <p>The co-pilot rates your skills on one lap, then helps only in the direction you are already pushing. Before a track feature it pulses the stick you should move (a cyan arrow, a short tone in that ear, and rumble on a gamepad). Move that way and you get a green confirm. Cues and help fade as you improve.</p>
@@ -93,7 +98,8 @@ kbd{font:600 11.5px ui-monospace,monospace;background:#1e2733;border:1px solid #
         <tr><td>Respawn</td><td><kbd>R</kbd> &nbsp; Pause <kbd>P</kbd></td></tr>
         <tr><td>Skill tree</td><td>Hover a node for details. Click it to drill that skill on its own track segment.</td></tr>
       </table>
-      <div class="row"><button class="go" id="hCal">Start calibration</button><button id="hClose">Just look around</button></div>
+      <p style="color:var(--dim)">New to this? Watch the demo first: a simulated beginner goes through calibration and training while you watch the cues and the skill tree. Press any key or move a stick to take over.</p>
+      <div class="row"><button class="go" id="hDemo">Watch a demo</button><button id="hCal">Start calibration</button><button id="hClose">Just look around</button></div>
     </div></div>
   </div>
   <div class="pane" id="treePane"><div class="tag">Skill tree · live</div>
@@ -491,11 +497,13 @@ const flashSkill={};
 /* ---------- input: keyboard + gamepad ---------- */
 const keys={}; let kThr=HOVER, kAx={yaw:0,pitch:0,roll:0};
 addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true;
+  if(demo&&e.key.toLowerCase()!=='p'){stopDemo('key');}
   if(e.key==='r'||e.key==='R')S.respawn(); if(e.key==='p'||e.key==='P')paused=!paused; audioInit();});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 function gamepad(){const gs=navigator.getGamepads?navigator.getGamepads():[];for(const g of gs)if(g&&g.axes&&g.axes.length>=4)return g;return null}
 function readInput(dt){
   const gp=gamepad();
+  if(demo){if(gp&&gp.axes.slice(0,4).some(a=>Math.abs(a)>0.35))stopDemo('stick');else return demo.input(dt);}
   if(gp){const dz=x=>Math.abs(x)<0.06?0:x;
     return {thr:clamp((1-gp.axes[1])/2,0,1)*0.92+0.04*0,yaw:dz(gp.axes[0]),roll:dz(gp.axes[2]),pitch:dz(-gp.axes[3]),pad:gp};}
   if(keys['w'])kThr+=0.8*dt; if(keys['s'])kThr-=0.8*dt; kThr=clamp(kThr,0,1);
@@ -521,13 +529,14 @@ function confirmOut(axis){const [stick]=AXIS_STICK[axis];tone(660,0,0.09,'triang
 /* ---------- event handling ---------- */
 function handleEvents(){
   for(const e of S.ev){
+    if(demo)demo.onEvent(e);
     if(e.type==='cue'){cueOut(e.axis,e.sign);statusMsg=(e.probe?'Reaction probe: ':'Cue: ')+e.word+(e.skill?' · '+SK[e.skill].name:'');}
     else if(e.type==='confirm'){confirmOut(e.axis||'roll');if(e.skill)flashSkill[e.skill]=performance.now();if(e.probe)statusMsg=`Probe ${S.probe.n}/${SYM.CFG.probes}: ${(e.rt*1000|0)} ms`;}
     else if(e.type==='hit'){if(e.skill)flashSkill[e.skill]=performance.now()}
     else if(e.type==='wrong')statusMsg='Other way. Next probe soon.';
     else if(e.type==='probesDone'){statusMsg=`Reaction time ${(e.rt*1000|0)} ± ${(e.sd*1000|0)} ms. Rating lap: fly through the gates, no cues.`;}
     else if(e.type==='lap'){statusMsg=`Lap ${e.n}: ${e.time.toFixed(1)} s (ideal ${e.ref.toFixed(1)} s), ${e.made}/${e.total} gates.`}
-    else if(e.type==='calibDone'){showSummary(e.lap)}
+    else if(e.type==='calibDone'){showSummary(e.lap,demo?7000:12000)}
     else if(e.type==='crash'&&e.why!=='manual')statusMsg='Crashed. Respawned at the last gate.';
     else if(e.type==='drillRep'){statusMsg=`Drill ${SK[e.skill].name}: ${e.ok?'clean':'again'} · ${e.clean}/${e.reps} clean · streak ${e.streak}`;if(e.ok)flashSkill[e.skill]=performance.now();}
     else if(e.type==='mode')syncButtons();
@@ -673,25 +682,71 @@ function syncButtons(){
   $('bCal').classList.toggle('on',S.mode==='probe'||S.mode==='calib');$('bTrain').classList.toggle('on',S.mode==='train');$('bFree').classList.toggle('on',S.mode==='free');
   $('bCal').classList.toggle('go',S.laps.length===0&&S.mode==='free');
   document.querySelectorAll('[data-as]').forEach(b=>b.classList.toggle('on',b.dataset.as===S.assist));
+  const bd=$('bDemo');if(bd){bd.textContent=demo?'Stop demo':'Watch demo';bd.classList.toggle('on',!!demo)}
 }
-function startCal(){audioInit();$('help').style.display='none';kThr=HOVER;S.setMode('probe');statusMsg='Reaction probes: push the stick the way the cue points.'}
+function startCal(){if(demo)stopDemo('button');audioInit();$('help').style.display='none';kThr=HOVER;S.setMode('probe');statusMsg='Reaction probes: push the stick the way the cue points.'}
 $('bCal').onclick=startCal;$('hCal').onclick=startCal;$('hClose').onclick=()=>{$('help').style.display='none';audioInit()};
-$('bTrain').onclick=()=>{audioInit();kThr=HOVER;S.setMode('train');statusMsg=S.laps.length?'Training: cues and help fade as you improve.':'Training without calibration: ratings start blank.'};
-$('bFree').onclick=()=>{kThr=HOVER;S.setMode('free');statusMsg='Free fly.'};
+$('bTrain').onclick=()=>{if(demo)stopDemo('button');audioInit();kThr=HOVER;S.setMode('train');statusMsg=S.laps.length?'Training: cues and help fade as you improve.':'Training without calibration: ratings start blank.'};
+$('bFree').onclick=()=>{if(demo)stopDemo('button');kThr=HOVER;S.setMode('free');statusMsg='Free fly.'};
 document.querySelectorAll('[data-as]').forEach(b=>b.onclick=()=>{S.assist=b.dataset.as;syncButtons()});
 $('bCues').onclick=e=>{S.cuesOn=!S.cuesOn;e.target.classList.toggle('on',S.cuesOn)};
 $('bLine').onclick=e=>{showLine=!showLine;e.target.classList.toggle('on',showLine)};
 $('bCam').onclick=e=>{camMode=camMode==='chase'?'overview':'chase';e.target.textContent=camMode==='chase'?'Chase cam':'Overview';$('tpTag').textContent='3rd person · '+(camMode==='chase'?'chase':'overview')};
 $('bEco').onclick=e=>{eco=!eco;e.target.classList.toggle('on',eco)};
 $('bHelp').onclick=()=>{const h=$('help');h.style.display=h.style.display==='none'?'flex':'none'};
-function showSummary(lap){
+function showSummary(lap,ms=12000){
   const rows=SKILLS.map(s=>{const r=lap.ratings[s.id];return `<tr><td>${s.name}</td><td style="color:${col(r)}">${r==null?'–':Math.round(r*100)+'%'}</td><td style="color:#8b98a9">help ${Math.round(S.assistLevel(s.id)*100)}%</td></tr>`}).join('');
   const o=document.createElement('div');o.className='overlay';o.innerHTML=`<div class="card"><h2>Calibration done</h2>
    <p>Lap ${lap.time.toFixed(1)} s vs ideal ${lap.ref.toFixed(1)} s · ${lap.made}/${lap.total} gates · reaction ${Math.round(S.pilot.rt*1000)} ms, so cues fire ${Math.round(S.lead()*1000)} ms before each skill post.</p>
    <table>${rows}</table><p style="color:#8b98a9">You are now in Training. Weak skills get more help and cues; both fade as you fly them cleanly.</p>
    <div class="row"><button class="go">Keep flying</button></div></div>`;
-  $('fpvPane').appendChild(o);o.querySelector('button').onclick=()=>o.remove();setTimeout(()=>o.remove(),12000);
+  $('fpvPane').appendChild(o);o.querySelector('button').onclick=()=>o.remove();setTimeout(()=>o.remove(),ms);
 }
+
+
+/* ---------- demo: a simulated beginner who responds to cues and improves lap by lap ----------
+   Scripted for show, not a model of real learning: each lap the pilot's delay, gain error and
+   noise shrink a little, and a cue makes them follow the expert on that axis for a moment. */
+let demo=null;
+function makeDemo(){
+  let seed=7;const r=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return ((seed>>>0)%1e6)/1e6-0.5};
+  const P={delay:0.4,gain:0.7,noise:0.28,thrBias:-0.02}, buf=[], nz={thr:0,yaw:0,pitch:0,roll:0}, attend={}, hold={};
+  let base={thr:HOVER,yaw:0,pitch:0,roll:0}, lapsSeen=0;
+  return {P,
+    input(dt){
+      const t=S.t, ux=S.uStar||{thr:HOVER,yaw:0,pitch:0,roll:0};
+      if(S.mode==='probe'){const u={...base};for(const a in hold){const h=hold[a];if(t>=h.from&&t<h.to)u[a]=h.val;else if(t>=h.to)delete hold[a];}return u}
+      buf.push({t,u:ux});while(buf.length>1&&buf[1].t<=t-P.delay)buf.shift();const u0=buf[0].u;
+      for(const a in nz)nz[a]+=(r()*2*P.noise-nz[a])*Math.min(1,3*dt);
+      const u={thr:clamp(HOVER+P.gain*(u0.thr-HOVER)+P.thrBias+nz.thr*0.25,0,1),yaw:clamp(P.gain*u0.yaw+nz.yaw,-1,1),pitch:clamp(P.gain*u0.pitch+nz.pitch,-1,1),roll:clamp(P.gain*u0.roll+nz.roll,-1,1)};
+      for(const a in attend){const w=attend[a];if(t>=w.from&&t<w.to){const tgt=ux[a],n0=a==='thr'?HOVER:0;u[a]=clamp(tgt+(a==='thr'?0:0.25*w.sign)*(Math.abs(tgt-n0)<0.2?1:0),a==='thr'?0:-1,1)}else if(t>=w.to)delete attend[a];}
+      return u;
+    },
+    onEvent(e){
+      const t=S.t;
+      if(e.type==='cue'&&e.probe){const rt=0.38+Math.abs(r())*0.3;hold[e.axis]={from:t+rt,to:t+rt+0.45,val:e.axis==='thr'?HOVER+0.16*e.sign:0.7*e.sign};}
+      else if(e.type==='cue'){const rt=0.3+Math.abs(r())*0.15;attend[e.axis]={from:t+rt,to:t+rt+1.1,sign:e.sign};}
+      else if(e.type==='lap'){lapsSeen++;if(lapsSeen>1||e.mode!=='calib'){P.delay=Math.max(0.12,P.delay*0.75);P.gain=Math.min(0.95,P.gain+0.12);P.noise=Math.max(0.06,P.noise*0.65);P.thrBias*=0.5;}}
+    }};
+}
+function startDemo(){
+  audioInit();$('help').style.display='none';demo=makeDemo();kThr=HOVER;S.assist='adaptive';S.cuesOn=true;$('bCues').classList.add('on');
+  S.setMode('probe');syncButtons();statusMsg='Demo: a simulated beginner. Press any key or move a stick to take over.';
+}
+function stopDemo(why){
+  if(!demo)return;demo=null;kThr=clamp(S.lastU?S.lastU.thr:HOVER,0,1);for(const a in kAx)kAx[a]=0;
+  $('caption').style.display='none';syncButtons();statusMsg=why==='button'?'Demo stopped.':'You have the sticks. The co-pilot keeps helping.';
+  if(S.mode==='probe')S.setMode('free');
+}
+function updateCaption(){
+  const c=$('caption');if(!demo){c.style.display='none';return}
+  const n=S.laps.length, help=Math.round(100*Math.max(...SKILLS.map(s=>S.assistLevel(s.id))));
+  const txt=S.mode==='probe'?`<b>Step 1 · Reaction test.</b> The co-pilot pulses a stick (cyan arrow, tone, rumble) and the pilot pushes that way. It times each response to decide how early to cue. Probe ${Math.min(S.probe.n+1,SYM.CFG.probes)} of ${SYM.CFG.probes}.`
+   :S.mode==='calib'?`<b>Step 2 · Rating lap.</b> No cues and no help, just a safety floor. Every skill on the tree is being scored against the ideal line (coloured) and the ghost lap (◇).`
+   :`<b>Step 3 · Training lap ${n}.</b> Cyan arrow = cue, green ✓ = the pilot got it. Help only boosts what the pilot is already doing.`+(n>=3?` Cues and help fade as skills improve (most help now ${help}%).`:'');
+  c.innerHTML=txt+'<br><span style="color:var(--dim)">Demo · simulated beginner · press any key or move a stick to take over</span>';c.style.display='block';
+}
+$('bDemo').onclick=()=>demo?stopDemo('button'):startDemo();$('hDemo').onclick=startDemo;
 
 /* ---------- loop: fixed-step physics, throttled rendering ---------- */
 const DT=1/120;let acc=0,lastT=performance.now(),treeT=0;
@@ -706,7 +761,7 @@ function frame(now){
   handleEvents();
   for(let i=cueFx.length-1;i>=0;i--)if(now-cueFx[i].t0>1200)cueFx.splice(i,1);
   drawFPV();drawThird();
-  if(now-treeT>200){treeT=now;updateTree();$('status').textContent=paused?'Paused (P to resume)':statusMsg}
+  if(now-treeT>200){treeT=now;updateTree();updateCaption();$('status').textContent=paused?'Paused (P to resume)':statusMsg}
 }
 syncButtons();requestAnimationFrame(frame);
 })();

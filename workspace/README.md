@@ -12,7 +12,7 @@ This is where the work happens until the sim is solid enough to become the persp
 
 ## Run it
 
-Open [`sim/v0-symbiotic-racer.html`](sim/v0-symbiotic-racer.html) in Chrome or Firefox. It is a single file with no build step and no dependencies. Keyboard works. A gamepad is better, and Chrome will rumble it.
+Play it live at https://corellialab.github.io/symbiotic_hci/sims/v0-symbiotic-racer.html, or download [`sim/v0-symbiotic-racer.html`](sim/v0-symbiotic-racer.html) and open it in Chrome or Firefox. It is a single file with no build step and no dependencies. Keyboard works. A gamepad is better, and Chrome will rumble it.
 
 0. **Watch demo** (optional). A simulated beginner goes through the steps below while you watch the cues, confirms and skill tree. Press any key or move a stick to take over.
 1. **Calibrate.** Six reaction-time probes: a cyan arrow pulses on one stick, with a tone in that ear (and rumble), and you push that way. Then one **rating lap** with no cues and no help, apart from a floor that stops you hitting the ground.

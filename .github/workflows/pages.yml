@@ -1,7 +1,8 @@
 name: Deploy project site
 
-# Manual only while in the workspace phase. Switch to `push: branches: [main]` at release.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:

@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If this project sparks something for you, please cite it."
-title: "Symbiotic Racer: A Co-Pilot That Teaches Novices to Fly FPV, Then Lets Go"
+title: "CrossFade: A Symbiotic Drone That Teaches You to Fly, Then Lets Go"
 type: software
 license: MIT
 repository-code: "https://github.com/CorelliaLab/symbiotic_hci"

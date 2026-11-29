@@ -196,7 +196,7 @@ def fade_chart(laps, n):
 
 
 # ---------------- assemble ----------------
-card("CrossFade", "A co-pilot that teaches you to fly FPV, then lets go",
+card("CrossFade", "A symbiotic drone that teaches you to fly, then lets go",
      "Like a DJ crossfade, control slides from the AI to the pilot.\nIts training loop is FADE: Feedback-Assisted Development of Expertise.", n=int(FPS * 4))
 
 st = nframes

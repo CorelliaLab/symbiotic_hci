@@ -1,6 +1,6 @@
 # Workspace: symbiotic drone prototype
 
-This is where the work happens until the sim is solid enough to become the perspective. Everything outside `workspace/` is scaffolding in the shape of the [slugbot](https://github.com/CorelliaLab/slugbot) perspective, and stays mostly empty for now.
+This folder held the prototype while it was being built. The simulator has since moved to [`sims/`](../sims/) and the harness to [`experiments/`](../experiments/), and the perspective is in [`paper/`](../paper/). What stays here are the working notes in [`notes/`](notes/). The text below is the workspace-phase write-up, kept for its design reasoning; its numbers are from an earlier version of the sim, and the paper has the current ones.
 
 **The idea:** Could your grandma pick up a flight stick and race FPV on day one? We pair a novice pilot with a co-pilot that:
 
@@ -12,7 +12,7 @@ This is where the work happens until the sim is solid enough to become the persp
 
 ## Run it
 
-Play it live at https://corellialab.github.io/symbiotic_hci/sims/v0-symbiotic-racer.html, or download [`sim/v0-symbiotic-racer.html`](sim/v0-symbiotic-racer.html) and open it in Chrome or Firefox. It is a single file with no build step and no dependencies. Keyboard works. A gamepad is better, and Chrome will rumble it.
+Play it live at https://corellialab.github.io/symbiotic_hci/sims/v0-symbiotic-racer.html, or download [`sims/v0-symbiotic-racer.html`](../sims/v0-symbiotic-racer.html) and open it in Chrome or Firefox. It is a single file with no build step and no dependencies. Keyboard works. A gamepad is better, and Chrome will rumble it.
 
 0. **Watch demo** (optional). A simulated beginner goes through the steps below while you watch the cues, confirms and skill tree. Press any key or move a stick to take over.
 1. **Calibrate.** Six reaction-time probes: a cyan arrow pulses on one stick, with a tone in that ear (and rumble), and you push that way. Then one **rating lap** with no cues and no help, apart from a floor that stops you hitting the ground.
@@ -24,7 +24,7 @@ Play it live at https://corellialab.github.io/symbiotic_hci/sims/v0-symbiotic-ra
 Headless check, which runs the sim's own core code with synthetic pilots:
 
 ```bash
-node workspace/experiments/harness.mjs
+node experiments/harness.mjs
 ```
 
 ## How the five pieces you listed map to the prototype
@@ -51,7 +51,7 @@ The design reasoning, with references, is in [notes/literature.md](notes/literat
 | Novice | off | 96.0 / 91.2 / 100.6 s | 4 / 4 / 3 |
 | Novice | adaptive | 97.8 / 48.0 / 52.4 s | 3 / 8 / 9 |
 
-The first lap is always the unaided rating lap, which is why both rows of each pair start the same. This shows the plumbing works: ratings separate the three pilots, and intent-gated help roughly halves the novice's lap time without the co-pilot starting any manoeuvre itself. It says **nothing** about learning, because these synthetic pilots don't learn and don't respond to cues. That needs people. See the open questions below.
+The first lap is always the unaided rating lap, which is why both rows of each pair start the same. This shows the plumbing works: ratings separate the three pilots, and intent-gated help roughly halves the novice's lap time without the co-pilot starting any manoeuvre itself. It says **nothing** about learning. (The pilots in this table don't learn or respond to cues; later sweeps add a scripted learning, cue-following pilot, but that is still not a person.) That needs people. See the open questions below.
 
 ## Honest limits of v0
 
@@ -72,9 +72,9 @@ The first lap is always the unaided rating lap, which is why both rows of each p
 ## Layout
 
 ```
+sims/v0-symbiotic-racer.html      # the simulator (moved from workspace/sim/)
+experiments/harness.mjs           # headless harness (moved from workspace/experiments/)
 workspace/
-├── sim/v0-symbiotic-racer.html   # the prototype (core logic in <script id="core">, UI below it)
-├── experiments/harness.mjs       # loads the core headlessly, flies synthetic pilots
 └── notes/
     ├── literature.md             # what we read and what it changed
     ├── skill-tree.md             # the Level 1 tree, posts and scoring

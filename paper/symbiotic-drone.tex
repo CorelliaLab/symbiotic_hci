@@ -1,55 +1,456 @@
-% Outline only. Content comes after the workspace prototype is solid (see workspace/README.md).
-% Title pattern from slugbot's PERSPECTIVE_TEMPLATE.md: Name: A [mechanism] That [behavior]
-\documentclass[11pt]{article}
-\usepackage[margin=1.1in]{geometry}
-\usepackage[hidelinks]{hyperref}
+\documentclass[10pt]{article}
+\usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in]{geometry}
+\usepackage{lmodern}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
 \usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor={rgb:red,0.18;green,0.56;blue,0.53}]{hyperref}
 
-\title{TODO(author): Title --- e.g.\ ``Symbiotic Racer: A Fading Co-Pilot That Teaches Novices to Fly FPV''}
+\setlist{itemsep=1pt,topsep=3pt,leftmargin=1.3em}
+\setlength{\parskip}{3pt}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small\thepage}
+\fancypagestyle{first}{\fancyhf{}\fancyfoot[L]{\footnotesize Perspective, November 2026. Project page: \url{https://corellialab.github.io/symbiotic_hci/}\\ Code: \url{https://github.com/CorelliaLab/symbiotic_hci}}}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO(author): #1]}}
+\newcommand{\uh}{u_{\mathrm h}}
+\newcommand{\us}{u^{\star}}
+\newcommand{\ua}{u_{\mathrm a}}
+\newcommand{\vect}[1]{\mathbf{#1}}
+
+\title{\vspace{-0.4in}\textbf{Symbiotic Racer: A Co-Pilot That Teaches Novices to Fly FPV, Then Lets Go}}
 \author{%
-  Von Simmons\thanks{Independent researcher. Contact: open an issue at
-    \url{https://github.com/CorelliaLab/symbiotic_hci/issues}.}
+  Von Simmons\thanks{Independent researcher. Contact: open an issue at \url{https://github.com/CorelliaLab/symbiotic_hci/issues}.}
   \qquad
-  Claude Opus 5.5\thanks{Anthropic. AI collaborator: implementation.}
+  Claude Opus 5.5\thanks{Anthropic. AI collaborator: implementation (simulator, experiment harness, figures, video, drafting, site).}
 }
-\date{TODO(author)}
+\date{}
 
 \begin{document}
 \maketitle
+\thispagestyle{first}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_teaser.png}
+  \caption{The browser simulator during a training lap flown by its simulated beginner. Top left: the pilot's first-person view, with the next gate, the ghost of the reference line, and a cyan cue arrow telling the pilot which way to push the stick. Top right: the skill tree, each node colored by the pilot's current rating. Bottom: a third-person view of the track with the drone's trail.}
+  \label{fig:teaser}
+\end{figure}
 
 \begin{abstract}
-TODO. Inspiration, question, approach, one or two findings, what's released.
-This is a perspective, not a result.
+\noindent
+Most people who pick up a first-person-view (FPV) racing drone crash it within seconds. We ask what it would take for someone who has never held a game controller to fly a race line on their first day, and then keep improving until they no longer need help. We describe a \emph{symbiotic co-pilot} built from four parts. An expert controller computes, at every instant, the stick inputs a strong pilot would make. A hand-written skill tree breaks racing into thirteen skills, and each skill is anchored to the track as a short \emph{skill post}: a few timed stick movements (beats), an idea we borrow from the ally AI of \textit{The Last of Us Part II}. A one-lap calibration measures the pilot's reaction time and rates every skill. During training, the co-pilot cues each beat one reaction time ahead with a directional pulse on the stick, confirms it when the pilot gets it right, and blends in expert input only along axes where the pilot is already pushing the right way. As ratings rise, cues and help fade. We call this loop \emph{Human Learning from AI Feedback} (HLAIF): the inverse of reinforcement learning from human feedback, where people train a model, because here the model trains the person. We give the mathematics of each part, and test the loop with scripted synthetic pilots in a browser simulator that runs the same code as the experiments. In simulation the help is invisible to an expert (0.4\,\% of stick authority), cuts a beginner's lap from 54\,s to 40\,s while staying a minority partner, and withdraws itself: cues fall from 11 per lap to between 0 and 2 within six laps. These are not results about people. We release the simulator, the sweeps and figures, and a plan for taking the system to hardware and to a human retention study.
 \end{abstract}
 
+\noindent\textbf{Keywords:} shared control, haptic guidance, motor learning, human-in-the-loop, drone racing, skill trees
+
 \section{Introduction}
-TODO. The grandma-on-day-one question; how long the idea sat on the shelf.
-Inspirations, clearly labelled as not part of this work: drone racing leagues~\cite{bloomberg_drl_dubai},
-human versus autonomous racing~\cite{uzh_human_vs_autonomous,kaufmann2023champion}, and the
-post-based ally AI of \emph{The Last of Us Part II}~\cite{collinsworth2021allies,aiandgames2022tlou2}.
 
-\section{Here are some related works that might spark your imagination}
-TODO. Time-optimal flight~\cite{foehn2021timeoptimal,song2023reaching}; human pilots~\cite{pfeiffer2021human};
-shared control~\cite{abbink2012haptic,dragan2013policy}; the guidance hypothesis and faded feedback~\cite{salmoni1984knowledge,winstein1990reduced,sigrist2013augmented};
-assist-as-needed~\cite{marchalcrespo2009review,marchalcrespo2010effect}; part-task training and chunking~\cite{wightman1985parttask,wulf2002principles,sakai2003chunking};
-skill discovery~\cite{niekum2012learning}; choice reaction time~\cite{hick1952rate}; trust and automation~\cite{lee2004trust,bainbridge1983ironies};
-learning from feedback~\cite{christiano2017deep,bai2022constitutional}; F1 telemetry~\cite{fastf1}; web haptics~\cite{w3c_gamepad}.
+FPV drone racing looks like a sport for people who grew up with game controllers. Two thumbs control four axes: the left stick sets throttle and yaw, the right stick sets pitch and roll, and none of them stays where it was left. Professional pilots thread gates at speeds that look impossible~\cite{bloomberg_drl_dubai}, and the best autonomous systems now match or beat them~\cite{kaufmann2023champion,uzh_human_vs_autonomous}. For a beginner, the obstacle is not a missing piece of knowledge. It is many small, timed skills that must all happen at once before the first lap ever ends.
 
-\section{The core mechanism: skill posts, intent-gated help, cue--confirm pairs}
-TODO. One equation (the intent-gated blend), one diagram (a post with its beats).
+The question behind this project is concrete: \emph{could someone's grandmother fly a racing line on day one}? Not by letting an autopilot fly while she watches, but with a co-pilot that does three things:
+\begin{enumerate}
+  \item it rates her skills on a single lap;
+  \item it boosts only what she is already trying to do; and
+  \item it cues each move a reaction time ahead with a directional pulse on the stick, and confirms the move when she makes it.
+\end{enumerate}
+Over time the co-pilot hands control back and fades out, until she flies the line on her own. The goal is a pilot who no longer needs the co-pilot, not a pilot who depends on it.
 
-\section{What we found}
-TODO. Only claims backed by scripts in \texttt{experiments/}.
+We call the training loop \textbf{HLAIF, Human Learning from AI Feedback}. The name is meant to be read against two established ones. In reinforcement learning from human feedback (RLHF), people judge a model's outputs and the model learns from the judgments~\cite{christiano2017deep}. In reinforcement learning from AI feedback (RLAIF), one model's judgments train another model~\cite{bai2022constitutional}. HLAIF inverts RLHF: the AI is the teacher and the human is the learner. Mechanically, what our co-pilot does is closer to classical shaping from the motor-learning literature than to reinforcement learning: a cue, a response, and an immediate confirmation, delivered less and less often as the learner improves~\cite{salmoni1984knowledge,winstein1990reduced,sigrist2013augmented}.
+
+Three outside sources inspired the project. None is part of this work: the Drone Racing League's racing~\cite{bloomberg_drl_dubai}; the University of Zurich's champion-level autonomous racing and its races against human pilots~\cite{kaufmann2023champion,uzh_human_vs_autonomous}; and the way \textit{The Last of Us Part II} keeps its ally AI believable by anchoring behaviors to hand-placed spots in the level, called Cinematic and Positional Action Packs~\cite{collinsworth2021allies,aiandgames2022tlou2}. That last idea shaped our design most. It turns ``an AI co-pilot'' from an open-ended learning problem into a small library of track-anchored, inspectable pieces, which we call \emph{skill posts}.
+
+The broader framing is the human author's. Robotics should aim at \emph{ability, accessibility and achievability}: machines that let more people do more things, in more places, at greater scale. A co-pilot that turns a novice into a capable pilot, and then steps aside, is a small example of a symbiotic system of that kind. The human gains a skill; the machine contributes judgement it can measure and explain.
+
+This is a \emph{perspective}, not a result. Everything we report comes from a browser simulator and from scripted synthetic pilots. The pilots learn by a fixed rule we wrote, so nothing here shows that real people learn faster or better. What we offer instead is:
+\begin{itemize}
+  \item a complete, working design whose every part is written out as equations (Sections~\ref{sec:vehicle}--\ref{sec:fade});
+  \item a single-file browser simulator with a \emph{Watch demo} mode that shows the whole HLAIF loop, and a headless harness that runs the simulator's own code for every figure (Section~\ref{sec:findings});
+  \item an honest list of where the design breaks (Section~\ref{sec:breaks}); and
+  \item a path to hardware and to the human study that would answer the real question (Section~\ref{sec:hardware}).
+\end{itemize}
+
+\section{Related work to spark ideas}
+
+\paragraph{Fast flight.} Time-optimal trajectories for quadrotors through gates~\cite{foehn2021timeoptimal}, reinforcement learning that reaches the limits of racing flight~\cite{song2023reaching}, and champion-level autonomous racing~\cite{kaufmann2023champion} show what an expert controller can be. Studies of how human pilots look and steer during races~\cite{pfeiffer2021human} show what a human controller actually does. Motorsport telemetry tools such as FastF1~\cite{fastf1} show how much a lap can be decomposed into corners, braking points and throttle traces, which is the same decomposition our skill posts make.
+
+\paragraph{Sharing control.} Haptic shared control lets a human and an automation push on the same stick~\cite{abbink2012haptic}. Policy blending arbitrates between the human's command and a predicted intent~\cite{dragan2013policy}. Both warn that help which fights the human erodes trust~\cite{lee2004trust}, and that help which takes over leaves the human unready when it fails~\cite{bainbridge1983ironies}. Our intent gate (Section~\ref{sec:assist}) is a deliberately simple answer to both.
+
+\paragraph{Learning a motor skill with help.} The \emph{guidance hypothesis} holds that feedback given too often helps performance during practice but hurts what is retained once it is removed~\cite{salmoni1984knowledge}; reducing its frequency over time improves retention~\cite{winstein1990reduced}. Reviews of augmented feedback in motor learning~\cite{sigrist2013augmented} and of robotic training strategies~\cite{marchalcrespo2009review}, including haptic guidance whose benefit depends on initial skill~\cite{marchalcrespo2010effect}, point the same way: help should be adaptive and should fade. Part-task training~\cite{wightman1985parttask}, principles drawn from simple versus complex skills~\cite{wulf2002principles}, and the chunking of motor sequences~\cite{sakai2003chunking} motivate breaking a lap into posts and beats. Choice reaction time grows with the number of choices~\cite{hick1952rate}, which sets our cue lead.
+
+\paragraph{Where skills come from.} Our skill tree is written by hand. Learning such a tree from demonstrations, by segmenting them into reusable skills~\cite{niekum2012learning}, is the obvious next level. The Gamepad API~\cite{w3c_gamepad} lets a web page read a real controller and fire its rumble motors, which is how the simulator delivers a stand-in for haptic cues today.
+
+\section{The loop at a glance}
+\label{sec:overview}
+
+Figure~\ref{fig:loop} shows the HLAIF loop. A session has three phases. In \textbf{Phase 1} (reaction test) the co-pilot pulses six random stick directions and times the pilot's responses. In \textbf{Phase 2} (rating lap) the pilot flies one lap with no cues and no help, apart from a floor that stops the drone hitting the ground; the co-pilot scores every skill. In \textbf{Phase 3} (training) the co-pilot cues, confirms and assists, and every gate updates the ratings that decide how much it does next. Phase 3 repeats, and over laps it becomes Phase 4: the co-pilot fading out. A pilot can also click any node of the skill tree to \emph{drill} that skill's segment of track on its own.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=black!55, rounded corners=3pt, fill=#1, minimum width=2.25cm, minimum height=0.85cm, align=center, font=\footnotesize},
+  box/.default=white, ar/.style={-{Latex[length=2mm]}, thick, black!60}, lab/.style={font=\scriptsize, text=black!60, align=center}]
+\node[box=yellow!12] (rate) {Rate skills\\\scriptsize ratings $r_k$};
+\node[box=cyan!10, right=0.9cm of rate] (cue) {Cue the beat\\\scriptsize lead $\ell$ ahead};
+\node[box=green!10, right=0.9cm of cue] (act) {Pilot acts\\\scriptsize intent-gated help $\alpha_k$};
+\node[box=green!18, below=1.0cm of act] (conf) {Confirm\\\scriptsize score the beat};
+\node[box=yellow!12, below=1.0cm of rate] (fade) {Fade\\\scriptsize fewer cues, less help};
+\node[box=black!5, left=0.7cm of rate] (cal) {Phases 1--2\\\scriptsize probes, rating lap};
+\draw[ar] (cal) -- (rate);
+\draw[ar] (rate) -- (cue);
+\draw[ar] (cue) -- (act);
+\draw[ar] (act) -- (conf);
+\draw[ar] (conf) -- node[lab, above]{post score at the gate\\updates $r_k$, streaks} (fade);
+\draw[ar] (fade) -- (rate);
+\end{tikzpicture}
+\caption{The HLAIF loop. Calibration (Phases 1--2) sets the reaction time and the first ratings. Training (Phase 3) runs the loop at every skill post; fading (Phase 4) is the loop's own output, because higher ratings mean fewer cues and less help.}
+\label{fig:loop}
+\end{figure}
+
+Underneath the loop sit four models: a vehicle (Section~\ref{sec:vehicle}), a reference line with a speed profile (Section~\ref{sec:ref}), an expert that turns the line into stick inputs (Section~\ref{sec:expert}), and a skill tree whose skills are anchored to the track (Section~\ref{sec:tree}). The pilot model sits on top: how we measure the pilot (Section~\ref{sec:measure}), when we cue (Section~\ref{sec:cue}), how we help (Section~\ref{sec:assist}), and how we let go (Section~\ref{sec:fade}). All constants are listed in Appendix~\ref{app:params}. Names in \texttt{typewriter} font are the names in the simulator's code.
+
+\section{The vehicle}
+\label{sec:vehicle}
+
+We model a racing quadrotor in \emph{angle mode} (\texttt{stepDrone}), the beginner setting on real flight controllers, in which the right stick commands a tilt angle and releasing it levels the drone. The state is position $\vect p$, velocity $\vect v$, yaw $\psi$, pitch $\theta$, roll $\phi$ and the motors' throttle $\tau$. Sticks are $u=(u_\tau,u_\psi,u_\theta,u_\phi)$, with $u_\tau\in[0,1]$ and the other three in $[-1,1]$. With time step $\Delta t=1/120$\,s:
+\begin{align}
+  \theta &\leftarrow \theta + k_{\mathrm{tilt}}\Delta t\,(u_\theta\,\theta_{\max}-\theta), &
+  \phi &\leftarrow \phi + k_{\mathrm{tilt}}\Delta t\,(u_\phi\,\theta_{\max}-\phi), \\
+  \psi &\leftarrow \psi + u_\psi\,\omega_{\max}\Delta t, &
+  \tau &\leftarrow \tau + k_{\mathrm{mot}}\Delta t\,(u_\tau-\tau),\\
+  \dot{\vect v} &= \tau\,a_{\max}\,\hat{\vect n}(\psi,\theta,\phi) - g\,\hat{\vect y} - c\,\vect v, &
+  \dot{\vect p} &= \vect v,
+\end{align}
+where $\hat{\vect n}$ is the body's thrust axis, $\theta_{\max}=45^\circ$, $\omega_{\max}=180^\circ$/s, $k_{\mathrm{tilt}}=9\,\mathrm{s}^{-1}$, $k_{\mathrm{mot}}=14\,\mathrm{s}^{-1}$, $a_{\max}=2.2\,g$ and linear drag $c=0.42\,\mathrm{s}^{-1}$. Hover throttle is $u_\tau^{\mathrm{hov}}=1/2.2\approx0.45$. Angle mode cannot flip, so the tree's ``split-S'' is a descending reversal rather than the inverted manoeuvre an acro pilot would fly. That is a deliberate simplification: a first-day pilot should not be in acro mode, and we list acro as an extension.
+
+\section{The reference line and its speed profile}
+\label{sec:ref}
+
+The co-pilot needs to know what ``good'' looks like. We use a cheap stand-in for time-optimal planning~\cite{foehn2021timeoptimal} borrowed from race-car lap-time simulation (\texttt{buildRef}).
+
+\paragraph{Path.} The track has 12 gates, each with a center $\vect g_i$ and heading $h_i$. Between consecutive gates we place a cubic Hermite segment that leaves and enters each gate along its normal $\hat{\vect t}_i$:
+\begin{equation}
+  \vect P(\sigma) = h_{00}(\sigma)\,\vect g_i + h_{10}(\sigma)\,\lambda\hat{\vect t}_i + h_{01}(\sigma)\,\vect g_{i+1} + h_{11}(\sigma)\,\lambda\hat{\vect t}_{i+1},\qquad \sigma\in[0,1),
+\end{equation}
+with the standard Hermite basis and tangent length $\lambda=1.05\,\lVert\vect g_{i+1}-\vect g_i\rVert$. We sample 220 points per segment, compute arc length $s$, unit tangent $\vect T(s)$ and curvature vector $\vect K(s)=d\vect T/ds$ with magnitude $\kappa$. The lap is $L=355$\,m.
+
+\paragraph{Speed.} In angle mode the horizontal acceleration available is limited by the tilt: $A=m\,g\tan\theta_{\max}$, where the margin $m=0.8$ leaves the expert room to correct. This budget is shared by drag, cornering and speeding up or slowing down. The cornering limit at speed $v$ is
+\begin{equation}
+  \kappa v^2 \le A_{\mathrm{lat}}(v) = \sqrt{A^2-(c\,v)^2},
+\end{equation}
+which gives a pointwise speed cap $v_{\mathrm{lim}}(s)\le v_{\max}=16$\,m/s. A forward pass then limits acceleration and a backward pass limits braking:
+\begin{align}
+  v_{j}^2 &\le v_{i}^2 + 2\,\big(\sqrt{A^2-(\kappa_i v_i^2)^2}-c\,v_i\big)\,\Delta s, \\
+  v_{i}^2 &\le v_{j}^2 + 2\,\big(\sqrt{A^2-(\kappa_j v_j^2)^2}+c\,v_j\big)\,\Delta s,
+\end{align}
+for neighboring samples $i,j=i+1$. Drag helps braking and hurts acceleration. Two sweeps of both passes converge. Integrating $dt=ds/v$ gives the reference lap time, $T_{\mathrm{ref}}=30.78$\,s, and the reference acceleration $\vect a_{\mathrm{ref}}=\dot v\,\vect T+v^2\vect K$. Figure~\ref{fig:track} shows the line colored by speed.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/fig_track.png}
+  \caption{The track and its reference line, colored by reference speed (7--16\,m/s), with the 12 gates and the onsets of the 11 automatically placed beats (markers). The lap is 355\,m and the reference lap takes 30.8\,s.}
+  \label{fig:track}
+\end{figure}
+
+\paragraph{Axis-demand signals.} From $\vect a_{\mathrm{ref}}$ and the path heading $\psi_{\mathrm{ref}}$ we compute four signals, one per stick axis, that say how hard the line asks for that axis at each point: vertical acceleration $a_y$ (throttle), along-track acceleration $\vect a\cdot\vect f(\psi_{\mathrm{ref}})$ (pitch), sideways acceleration $\vect a\cdot\vect r(\psi_{\mathrm{ref}})$ (roll), and turn rate $v\,d\psi_{\mathrm{ref}}/ds$ (yaw). These signals (Figure~\ref{fig:signals}) are what place the beats.
+
+\section{The expert: an inverse model}
+\label{sec:expert}
+
+The expert (\texttt{expert}) answers one question at every tick: \emph{what would a strong pilot's sticks be doing right now?} It tracks the reference with feedback plus feedforward. Let $i_0$ be the nearest reference sample, and $j$ a lookahead sample $\ell_{\mathrm{la}}=\mathrm{clip}(0.2\lVert\vect v\rVert,1,8)$\,m further on. With position error $\vect e=\vect P_{i_0}-\vect p$ and its component across the path $\vect e_\perp=\vect e-(\vect e\cdot\vect T_{i_0})\vect T_{i_0}$, the desired acceleration is
+\begin{equation}
+  \vect a_d = k_v\,(v_{\mathrm{ref},j}\vect T_j-\vect v) + k_p\,\vect e_\perp + \vect a_{\mathrm{ref},j},\qquad k_v=3.5,\ k_p=6.
+\end{equation}
+Inverting the vehicle model, the thrust vector must be $\vect F=\vect a_d+g\hat{\vect y}+c\,\vect v$ (with $F_y\ge2$\,m/s$^2$ so the drone never cuts power entirely). Its direction gives the tilts and its size gives throttle:
+\begin{gather}
+  \us_\theta = \frac{1}{\theta_{\max}}\operatorname{clip}\!\Big(\arctan\frac{\vect F\cdot\vect f}{F_y}\Big),\qquad
+  \us_\phi = \frac{1}{\theta_{\max}}\operatorname{clip}\!\Big(\arctan\frac{\vect F\cdot\vect r}{F_y}\Big),\\
+  \us_\tau = \frac{F_y}{n_y\,a_{\max}},\qquad
+  \us_\psi = 2.5\,\mathrm{wrap}(\psi_{\vect T_j}-\psi),
+\end{gather}
+where $\vect f,\vect r$ are the drone's forward and right vectors, $n_y$ is the vertical component of the thrust axis at those tilts, and the clip is to $\pm\theta_{\max}$. Flown alone, the expert finishes the lap in 30.7\,s through all 12 gates, matching the reference.
+
+The expert is the co-pilot's knowledge. It sets the target for assistance (Section~\ref{sec:assist}), it is the standard a beat response is checked against (Section~\ref{sec:measure}), and, in the experiments, a delayed and noisy copy of it plays the pilot (Section~\ref{sec:findings}).
+
+\section{The skill tree and skill posts}
+\label{sec:tree}
+
+\paragraph{The tree.} We wrote a 13-node tree by hand (\texttt{SKILLS}; Figure~\ref{fig:tree}). The root, \emph{stick basics}, has three fundamentals: \emph{throttle} (hold altitude), \emph{heading} (point the nose where you are going) and \emph{pitch \& roll} (tilt to move). Above them sit \emph{speed}, \emph{coordinated turn} and \emph{gate line-up}; then the manoeuvres \emph{climb}, \emph{dive}, \emph{braking turn} and \emph{slalom}; then the \emph{split-S} (analog); and at the top, the \emph{racing line}. An edge means ``this skill builds on that one''. The tree is a teaching structure, not a dependency the code enforces: every skill is rated from the first lap.
+
+Two kinds of skill are measured differently. \emph{Continuous} skills (the fundamentals, speed, line-up and racing line) are measured all lap from the drone's error against the reference. \emph{Discrete} skills (coordinated turn, climb, dive, braking turn, slalom, split-S) happen at particular places on the track, and are measured there by skill posts.
+
+\paragraph{Skill posts.} In \textit{The Last of Us Part II}, designers place small packs of behaviors at spots in a level so that allies do the right thing in the right place~\cite{collinsworth2021allies,aiandgames2022tlou2}. A skill post is the same idea on a race track (\texttt{POSTS}). Each post belongs to one skill and one gate, and holds one or more \emph{beats}. A beat is a single timed stick movement: an axis $a\in\{\tau,\psi,\theta,\phi\}$, a direction $\pm1$, and an onset position $s_b$ on the line. The braking turn, for example, is two beats before its gate: pitch back, then roll. The slalom is three alternating rolls. The whole track has 7 posts and 11 beats. A post is small enough to read and to drill on its own, and it gives the co-pilot a precise answer to ``what should the pilot do next, and when?''
+
+\paragraph{Placing beats automatically.} A designer writes only the post's skill, gate, axis and a search window. The code places the onset (\texttt{buildBeats}). Within the window it finds the peak of the axis-demand signal $\sigma_a(s)$, signed if the post gives a direction, absolute otherwise:
+\begin{equation}
+  s^{\mathrm{pk}}=\arg\max_{s\in W}\ \pm\sigma_a(s),\qquad \sigma^{\mathrm{pk}}=\pm\sigma_a(s^{\mathrm{pk}}),
+\end{equation}
+drops the beat if $\sigma^{\mathrm{pk}}$ is below a per-axis floor (1.5\,m/s$^2$ for throttle, 2.0 for pitch, 2.5 for roll, 0.5\,rad/s for yaw), and walks backward from the peak to the first point where the demand falls below 30\,\% of it:
+\begin{equation}
+  s_b = \min\{\,s\le s^{\mathrm{pk}} : \pm\sigma_a(s') > 0.3\,\sigma^{\mathrm{pk}}\ \ \forall s'\in[s,s^{\mathrm{pk}}]\,\}.
+\end{equation}
+The onset is therefore where the move \emph{starts to matter}, not where it peaks. Moving a gate moves its beats with it. Figure~\ref{fig:signals} shows the signals and the placed onsets.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\linewidth]{figures/fig_signals.png}
+  \caption{Top: reference speed along the lap, with gate positions. Below: the four axis-demand signals computed from the reference acceleration. Green lines mark beat onsets placed by the 30\,\%-of-peak rule; triangles mark the peaks they were placed from. Each beat sits on the axis its post names.}
+  \label{fig:signals}
+\end{figure}
+
+\section{Measuring the pilot}
+\label{sec:measure}
+
+\paragraph{Phase 1: reaction probes.} With the drone held still, the co-pilot cues six random directions, one at a time, 1.2 to 2.4\,s apart (\texttt{tickProbe}). Each cue is a pulse on the stick to move: a cyan arrow, a panned tone and, on a gamepad, rumble. A response counts when the pilot moves that axis past a threshold (0.3 of full deflection; 0.08 for throttle). A response in the wrong direction or none within 2.5\,s counts as an error. The mean and standard deviation of the correct responses give the reaction time $\mathrm{RT}$ and its spread $\mathrm{SD}$. The 6 probes are drawn from 8 choices (four axes, two directions), so this is a choice reaction time, which is longer than a simple one~\cite{hick1952rate}. That is the right quantity: during a lap the pilot must also decide which way to move.
+
+\paragraph{Phase 2: scoring a beat.} On the rating lap, each beat \emph{opens} a fixed 1.1\,s before the drone reaches its onset (later, in training, a cued beat opens one lead time $\ell$ before; Section~\ref{sec:cue}). The beat stays open for a further second. It succeeds as soon as the pilot's own stick on that axis (not the assisted one) does either of two things: moves from where it was when the beat opened by a clear step in the beat's direction (0.3; 0.08 for throttle), or deflects in that direction by at least half of what the expert wants, $(u_a-u_a^0)\,\mathrm{sign}\ge\max(0.15,\tfrac12|\us_a-u_a^0|)$, with $u_a^0$ the neutral position. A success scores by timing. With $\delta$ the time from the onset to the response (negative if early),
+\begin{equation}
+  b = \tfrac12 + \tfrac12\,e^{-|\delta|/0.6},
+\end{equation}
+so any correct move earns at least one half, and a perfectly timed one earns 1. A beat that closes without a response scores 0.
+
+\paragraph{Scoring a post.} When the drone reaches the post's gate, the post's score combines the mean of its beats with how cleanly the drone went through:
+\begin{equation}
+  x_{\mathrm{post}} = 0.6\,\bar b + 0.4\,q,\qquad q=\begin{cases}\max\!\big(0.2,\ 1-(d/h)^2\big) & \text{clean pass at offset } d,\\ 0.15 & \text{clipped the frame},\\ 0 & \text{missed},\end{cases}
+\end{equation}
+with gate half-width $h=1.6$\,m. Every gate's $q$ also feeds the \emph{gate line-up} rating.
+
+\paragraph{Continuous skills.} Over the lap, each tick adds to four running means, with $e_y$ the altitude error, $e_h$ the horizontal error, $\Delta v$ the speed error and $\beta$ the angle between the nose and the direction of travel:
+\begin{equation}
+  f_{\tau}=\overline{e^{-|e_y|/1.5}},\quad
+  f_{\phi\theta}=\overline{e^{-e_h/2.5}},\quad
+  f_{v}=\overline{e^{-|\Delta v|/4}},\quad
+  f_{\psi}=\overline{e^{-|\beta|/0.35}},
+\end{equation}
+where $f_\psi$ is averaged only while the drone moves faster than 3\,m/s.
+These rate throttle, pitch \& roll, speed and heading. Stick basics is the mean of the three fundamentals. The racing line is
+\begin{equation}
+  x_{\mathrm{line}} = \Big(\min(1,\,T_{\mathrm{ref}}/T)\Big)^{1.5}\cdot\frac{\text{gates made}}{12}.
+\end{equation}
+
+\paragraph{Ratings.} A rating $r_k\in[0,1]$ is an exponential moving average of its scores, $r_k\leftarrow r_k+\beta\,(x-r_k)$, with $\beta=0.35$ per post, 0.2 per gate for line-up, and 0.5 per lap for the continuous skills. The rating lap's scores set the ratings directly. Each skill also keeps a count of clean repetitions, $n_k$, which rises by one for a score above 0.7 and falls by one (to no less than zero) otherwise. Ratings say how well; clean repetitions say how reliably.
+
+Figure~\ref{fig:rating} shows that one unaided lap separates our five synthetic pilots, and Figure~\ref{fig:tree} shows what the tree looks like after it for a beginner and for the expert.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.86\linewidth]{figures/fig_rating.png}
+  \caption{Ratings after one unaided rating lap, for five synthetic pilots (mean of 3 seeds). Pilots are delayed, scaled and noisy copies of the expert (Section~\ref{sec:findings}). The racing-line rating ranges from 1.00 for the expert to 0.04 for the novice; the fundamentals and posts separate the middle of the range.}
+  \label{fig:rating}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/fig_tree.png}
+  \caption{The skill tree after one rating lap, for the simulated beginner (left) and the expert controller (right). Numbers are ratings in percent. The beginner's weakest skills are gate line-up (32), racing line (38) and heading (39), which is where the co-pilot will help most.}
+  \label{fig:tree}
+\end{figure}
+
+\section{When to cue}
+\label{sec:cue}
+
+A cue is useless if it arrives after the moment it describes. The co-pilot therefore fires each cue one \emph{lead time} ahead of the beat's onset,
+\begin{equation}
+  \ell = \operatorname{clip}\big(\mathrm{RT} + \tfrac12\mathrm{SD} + 0.1\,\mathrm{s} + \ell_{\mathrm{off}},\ 0.2,\ 2.0\big)\ \text{s},
+\end{equation}
+where half a standard deviation and 0.1\,s of margin aim the pilot's response at, or just before, the onset, and $\ell_{\mathrm{off}}$ is a tuning offset (0 by default). The beat opens when the drone is $\ell$ seconds from the onset at its current speed, $(s_b-s)/\lVert\vect v\rVert\le\ell$. A correct response is confirmed at once with a second, distinct pulse, a rising tone and a green flash on the skill's node. The co-pilot keeps learning the reaction time during training: after each confirmed cue with a cue-to-response latency $\lambda$ between 0.08 and 1.5\,s, $\mathrm{RT}\leftarrow\mathrm{RT}+0.15\,(\lambda-\mathrm{RT})$.
+
+\section{How to help: intent-gated assistance}
+\label{sec:assist}
+
+\paragraph{The blend.} Assistance mixes the expert's stick into the pilot's, per axis $a$:
+\begin{equation}
+  \ua = \uh + \alpha_a\,g_a\,(\us_a-\uh),\qquad \alpha_a\in[0,0.8],\ g_a\in\{0,\,0.15,\,1\}.
+  \label{eq:blend}
+\end{equation}
+The \emph{help level} $\alpha_a$ says how much the co-pilot may do for this pilot right now (Section~\ref{sec:fade}). The \emph{intent gate} $g_a$ says whether it may do it in this direction:
+\begin{equation}
+  g_a=\begin{cases}
+    1 & \text{the pilot pushes the way the expert wants (or the expert wants nothing)},\\
+    0.15 & \text{the pilot pushes the other way},\\
+    0 & \text{the pilot's stick is at neutral (dead zone 0.1)},\ \text{except } g_\tau=1.
+  \end{cases}
+\end{equation}
+The gate is the core of the design. The co-pilot boosts what the pilot is already trying to do. When the pilot disagrees it barely nudges, so the pilot stays in charge and can feel that the drone is theirs. It never starts a manoeuvre on its own, with one exception: throttle, because holding altitude is the hardest thing for a new pilot and the most dangerous to get wrong. Separately, a safety floor raises throttle if the drone is below 1.6\,m and falling faster than 1\,m/s; it is the only help active on the rating lap.
+
+\paragraph{Which axes.} The help level near a skill post comes from the post's skill $k$, and elsewhere from the fundamentals: $\alpha_\tau=\max(\alpha_k,\alpha_{\text{throttle}})$, $\alpha_\psi=\max(\alpha_k,\alpha_{\text{heading}})$, and $\alpha_\theta,\alpha_\phi$ from $\alpha_k$ and half of $\alpha_{\text{pitch\&roll}}$. A post is ``near'' from two seconds before its first beat until it closes.
+
+\paragraph{Authority share.} To measure who is flying, we compare how far the co-pilot moved the stick with how far the applied stick is from neutral, summed over axes and averaged over the lap:
+\begin{equation}
+  \mathcal A = \Big\langle \frac{\sum_a |\ua-\uh|}{\sum_a |\ua-u_a^0|+\epsilon} \Big\rangle_{\text{lap}}.
+\end{equation}
+$\mathcal A=0$ means the pilot flew alone; $\mathcal A=1$ means every bit of stick deflection came from the co-pilot. For comparison we also run \emph{full} assistance: $\alpha=0.9$ and $g=1$ on every axis, which is the co-pilot flying the drone with the pilot along for the ride.
+
+\section{How to let go: fading}
+\label{sec:fade}
+
+\paragraph{Fading help.} The help level for skill $k$ falls with both the rating and the number of clean repetitions:
+\begin{equation}
+  \alpha_k = \alpha_{\max}\,(1-r_k)\,e^{-n_k/N_f},\qquad \alpha_{\max}=0.8,\ N_f=6.
+\end{equation}
+The first factor gives weak skills more help; the second withdraws it as successes pile up, even if the rating has not yet caught up. Because $n_k$ falls after a poor score, help returns when a skill slips.
+
+\paragraph{Fading cues.} The guidance hypothesis predicts that feedback given on every trial props up performance but weakens what the learner keeps~\cite{salmoni1984knowledge,winstein1990reduced}. The co-pilot therefore cues a beat only while it is still needed (\texttt{shouldCue}):
+\begin{equation}
+  \text{cue}(b) \iff r_k < 0.75 \ \lor\ \text{streak}_b < 3 \ \lor\ \hat d > 2.5\,\text{m},
+\end{equation}
+where $\text{streak}_b$ counts consecutive successes on that beat, and $\hat d$ is a bandwidth check: the distance between where the drone will be in $\ell+0.5$\,s if it keeps its velocity and where the reference line will be by then. The bandwidth term is the classic idea of giving feedback only when error leaves a band~\cite{sigrist2013augmented}. A mastered beat goes quiet, but if the pilot drifts badly off the line before it, the cue comes back. Uncued beats are still scored, with the fixed 1.1\,s window, so the ratings keep tracking the pilot when the co-pilot is silent.
+
+\paragraph{Drills.} Clicking a node in the tree repeats that skill's post on its segment of track. Each repetition counts as clean if every beat scores at least 0.5 and the post scores above 0.55. Cues in a drill fade on the streak and the bandwidth check alone. This is part-task training~\cite{wightman1985parttask}: a pilot who keeps failing the braking turn can practise it twenty times in a minute instead of once a lap.
+
+\section{What we found in simulation}
+\label{sec:findings}
+
+\paragraph{Method.} The simulator is one HTML file. Its core (vehicle, reference, expert, tree, session, assistance, fading and the synthetic pilot) is a block of plain JavaScript with no access to the page, and the harness (\texttt{experiments/harness.mjs}) loads that same block into Node.js. Every number below comes from \texttt{experiments/run\_sweeps.mjs}, three seeds per condition, and every figure from \texttt{experiments/plot.py}.
+
+\paragraph{The synthetic pilot.} A synthetic pilot (\texttt{makePilot}) plays back the expert's stick with a delay $d$, a gain $\gamma<1$ toward neutral, low-pass noise of size $\eta$ and a throttle bias:
+\begin{equation}
+  \uh(t) = u^{\mathrm{hov}} + \gamma\,(\us(t-d)-u^{\mathrm{hov}}) + \text{noise}.
+\end{equation}
+Five presets span expert ($d{=}0$, $\gamma{=}1$, $\eta{=}0$) to novice ($d{=}0.6$\,s, $\gamma{=}0.6$, $\eta{=}0.35$). The beginner has $d=0.4$\,s, $\gamma=0.7$, $\eta=0.28$. When a pilot that \emph{responds to cues} gets one, it waits a cue reaction time (0.35\,s plus jitter) and then follows the expert on the cued axis for 1.1\,s. A pilot that \emph{learns} improves by a fixed rule after each training lap: $d\leftarrow0.75d$, $\gamma\leftarrow\gamma+0.12$, $\eta\leftarrow0.65\eta$. This rule is ours. It is there to exercise the co-pilot over many laps, and it is not a model of how people learn. In particular, it improves at the same rate whatever the co-pilot does.
+
+\paragraph{One lap rates the pilot.} An unaided rating lap orders the five pilots correctly on almost every skill (Figure~\ref{fig:rating}). Lap times are 30.7, 31.3, 42.0, 50.9 and 90.9\,s from expert to novice, and the racing-line rating falls from 1.00 to 0.04. All five pilots measure the same reaction time (0.48\,s), because they share one cue reaction time; this is a limit of the synthetic pilots, not of the probes.
+
+\paragraph{Intent-gated help helps without taking over.} Figure~\ref{fig:assist} compares no help, intent-gated (adaptive) help and full help, for pilots without cues. Adaptive help cuts the beginner's lap from 53.9 to 40.2\,s and the novice's from 97.3 to 51.9\,s, and lifts the novice from 3.3 to 5.9 gates. It does so as a minority partner: the co-pilot's authority share is 0.16 for the beginner and 0.24 for the novice. Full help flies everyone round in about 31\,s through all 12 gates, but its authority share reaches 0.58 for the beginner and 0.72 for the novice: the pilot is mostly a passenger. For the expert, adaptive help is nearly invisible ($\mathcal A=0.004$). A hands-off test confirms the gate's main promise. With the sticks at neutral for 20\,s, adaptive help holds the drone where it is (0\,m of horizontal travel; it climbs 0.7\,m to the reference altitude, through the throttle exception), while full help flies it 93\,m along the track through 8 gates.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\linewidth]{figures/fig_assist.png}
+  \caption{Assistance without cues, over three laps after the rating lap (mean $\pm$ SD of 3 seeds). Intent-gated help (teal) shortens weaker pilots' laps while keeping the co-pilot's authority share low. Full help (purple) gets everyone round the reference line by taking over.}
+  \label{fig:assist}
+\end{figure}
+
+\paragraph{Cue timing trades one-for-one.} Figure~\ref{fig:lead} sweeps the lead offset $\ell_{\mathrm{off}}$ for a cue-following beginner with cues forced on every beat and no assistance. The pilot responds to nearly every cue at every offset (hit rate 0.96--1.00), and the timing of the response moves with the lead almost one-for-one. With the default lead (0.55\,s on average) responses land 0.24\,s before the onset; shortening the lead by 0.3--0.5\,s centres them on it (mean error 0.00\,s). Lengthening it to 1.65\,s makes the pilot 1.17\,s early. Gates made hardly change (9.2--10.0 of 12), because without assistance the beginner's errors elsewhere in the lap dominate. Two lessons follow. The default margin is conservative for our synthetic pilot, and the onset should be treated as a target to tune per pilot rather than a fixed rule. And the online reaction-time update drifts with the lead (from 0.37\,s at the shortest lead to 0.63\,s at the longest), because a pilot cued too early waits before the move is needed, and the latency we measure includes that wait (Section~\ref{sec:breaks}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/fig_lead.png}
+  \caption{Cue lead. Left: when the response lands relative to the beat's onset, as the lead offset changes (negative = early). Right: gates made. Simulated beginner, cues on every beat, no assistance, three laps after the rating lap, 3 seeds.}
+  \label{fig:lead}
+\end{figure}
+
+\paragraph{The co-pilot lets go.} Figure~\ref{fig:training} follows a learning beginner for ten laps under three conditions: HLAIF (adaptive help and cues, both fading); help and cues that never fade; and no help and no cues. Lap 1 is the unaided rating lap in every condition (50.9\,s, 9.7 gates). With HLAIF, lap 2 drops to 36.3\,s and every gate is made from lap 3. The pilot gets 11 cues on laps 2 and 3, then 7, 4 and 2, and between 0 and 2 from lap 7 onward. The authority share peaks at 0.16 on lap 2 and falls to 0.005 by lap 10, and the mean help level falls from 0.34 to 0.03. Without fading, the same pilot still gets all 11 cues on lap 10 and three times the help. With no help at all, the pilot takes until lap 5 to make every gate.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_training.png}
+  \caption{Ten laps of a learning synthetic beginner (mean $\pm$ SD of 3 seeds). Lap 1 is the unaided rating lap. HLAIF (teal) fades its cues and its share of control as the ratings rise; the same help without fading (gold) keeps cueing every beat. With no help (grey) the pilot reaches the same lap time two laps later. The pilot's improvement is scripted and identical across conditions; see the text.}
+  \label{fig:training}
+\end{figure}
+
+\paragraph{What this does and does not show.} Because the synthetic pilot improves at a fixed rate whatever happens, all three conditions converge to the same lap time; the differences in early laps are the co-pilot's help, not faster learning. What the figure does show is that the loop behaves as designed: help arrives where ratings are low, and both cues and authority withdraw as ratings rise, instead of staying on. It also shows a trap. The no-fade condition ends with the \emph{highest} mean rating (0.89 against 0.87 for HLAIF and 0.85 for no help), because its ratings are measured with help switched on. A rating taken under help overstates skill, which is exactly the guidance hypothesis's warning~\cite{salmoni1984knowledge} and Bainbridge's irony~\cite{bainbridge1983ironies} in miniature. A real system should rate the pilot on occasional unaided laps, as our rating lap does.
+
+\section{A session, step by step}
+\label{sec:session}
+
+To tie the pieces together, here is what the simulator's \emph{Watch demo} shows, with the learning synthetic beginner at the sticks.
+
+\begin{enumerate}
+\item \textbf{Reaction test.} The drone hovers. Six times, a cyan arrow, a tone and a rumble ask for a push in one direction. The beginner responds in about half a second. The co-pilot now knows how early it must speak.
+\item \textbf{Rating lap.} The beginner flies one lap alone, with no cues: about 51\,s and 9 or 10 of 12 gates. Every post and every gate updates the tree. The summary shows weak heading, gate line-up and racing line, and a lead time of about 0.6\,s.
+\item \textbf{Training, early laps.} Every beat is cued. Before the braking turn, the right stick pulses backward: pitch back. The beginner pulls back, a confirm pulse and a green flash answer, and a moment later the stick pulses sideways for the roll. Meanwhile the co-pilot quietly adds to whatever the beginner is already doing right, mostly on throttle and heading. Lap time falls to about 36\,s, then 32\,s.
+\item \textbf{Training, later laps: fading.} Beats whose skill is rated above 0.75 and that were hit three times in a row stop being cued. The tree turns from orange to green. The help readout falls toward zero. By lap 7 most laps carry no cues at all, and the beginner flies the line within a fraction of a second of the reference, with the co-pilot holding less than one per cent of the stick.
+\end{enumerate}
+
+At any moment a key press or a stick movement hands the sticks to the viewer, who then goes through the same loop.
 
 \section{Where it breaks}
-TODO.
+\label{sec:breaks}
+
+\begin{itemize}
+  \item \textbf{The pilots are scripts.} The synthetic pilot's learning is a rule we wrote. Nothing here measures whether people learn faster, retain more, or transfer to other tracks. That needs the study in Section~\ref{sec:hardware}.
+  \item \textbf{The reference is not optimal.} The Hermite line and quasi-steady-state speed profile are a cheap approximation. A time-optimal planner~\cite{foehn2021timeoptimal} would move the beats.
+  \item \textbf{Angle mode only.} Real racing is flown in acro (rate) mode, which our vehicle cannot do. The split-S is an analog.
+  \item \textbf{The tree is hand-written.} The skills, their edges, their posts and their search windows are our judgement. A different designer would write a different tree, and we have no evidence ours is the right one.
+  \item \textbf{The reaction-time update is biased by the lead.} It measures latency from the cue to a successful response, which includes any time the pilot spends waiting for the move to become needed. Early cues inflate the estimate and lengthen the next lead. A fix is to update only from the first movement after the cue, regardless of whether it already satisfies the beat.
+  \item \textbf{Ratings under help overstate skill} (Section~\ref{sec:findings}).
+  \item \textbf{The thresholds are guesses.} Mastery at 0.75, three-in-a-row streaks, a 2.5\,m band, $N_f=6$ and $\alpha_{\max}=0.8$ were chosen to make the demo behave sensibly. None was fitted to human data.
+  \item \textbf{The haptic channel is a stand-in.} A pulse on a gamepad's rumble motor, a tone and an on-screen arrow are not a directional force on the stick. A real force pulse can be felt as a push in a direction; rumble cannot.
+\end{itemize}
+
+\section{Toward hardware: next steps beyond this project}
+\label{sec:hardware}
+
+This project stops at the simulator. Here is how we would take it further.
+
+\paragraph{1. A stick that can push.} The key hardware is a force-feedback gimbal: each axis of a standard two-stick radio driven by a small motor so the co-pilot can apply short, directional force pulses for cues and confirmations, and, for assistance, a light spring toward $\ua$ that the pilot can always overpower. This is haptic shared control~\cite{abbink2012haptic} applied to a racing radio. The design constraints are a pulse the thumb can tell apart by direction in a few tens of milliseconds, a total cue latency well under the pilot's reaction time, and enough backdrivability that holding against the co-pilot is effortless. The repository's \texttt{hardware/DESIGN.md} is a starting point.
+
+\paragraph{2. Simulator first, with real sticks.} Before anything flies, the same HLAIF loop should run against a desktop FPV simulator driven by the force-feedback radio. This tests the haptic channel and the timing with real thumbs, at no risk.
+
+\paragraph{3. A real quad in angle mode.} On a real drone, the co-pilot needs the state the expert uses: position, velocity and attitude relative to the gates. Indoors, a motion-capture system gives that directly; elsewhere, onboard visual-inertial odometry with gate detection, as in autonomous racing~\cite{kaufmann2023champion}. The co-pilot runs on the ground station between the radio and the transmitter, computing $\us$ and $\ua$ and sending $\ua$ to the drone. The total loop (state estimate, expert, blend, radio link) must stay well inside the drone's own response time; at 120\,Hz with a few milliseconds of link latency this is achievable. Safety comes first: a small, ducted quad, a netted space, and the ground-safety floor kept on at all times.
+
+\paragraph{4. The human study.} The real question is about retention. A first study would compare three groups of true beginners, matching our simulated conditions: HLAIF, help that never fades, and practice alone. All groups practise for the same time. All are then tested \emph{without any help} immediately, after a delay of a day or more (retention), and on a new track (transfer). The guidance hypothesis predicts that never-fading help will look best during practice and worst at the delayed test~\cite{salmoni1984knowledge,winstein1990reduced}; HLAIF should beat it on retention and, we hope, beat practice alone on how quickly beginners reach a safe, complete lap. Measures would include lap time and gates on the unaided test, per-skill ratings, authority share during practice, and self-reported trust and workload~\cite{lee2004trust}. Such a study needs ethical review and informed consent.
+
+\paragraph{5. Level 2: discovering skills.} With real laps logged, the hand-written tree can be tested and eventually replaced: segment expert and novice laps into recurring stick patterns~\cite{niekum2012learning}, place posts where novices and experts diverge most, and let the data propose the tree's edges.
 
 \section{Open questions}
-TODO. Same list as AGENTS.md.
 
-\section*{A note on AI collaboration}
-TODO(author). Who did what, and how.
+\begin{itemize}
+  \item \textbf{What is the symbiotic optimum?} Is the goal a pilot who needs no co-pilot at all, or a pair that flies better together than either alone, with the co-pilot keeping only the parts it does better?
+  \item \textbf{Should lead time be per skill?} A pilot may react quickly to a roll cue and slowly to a throttle cue. Should each axis, or each beat, learn its own lead?
+  \item \textbf{How should cues sound and feel?} Direction is clear on a stick, but sequence and urgency are not. Can a pulse's shape say ``now'' versus ``soon''?
+  \item \textbf{When should help return?} Our help returns when a skill slips. Fatigue, a new track or a crash might call for different rules.
+  \item \textbf{Does the idea generalize?} Skill posts need a task with recurring, locatable moments: a racing line, a surgical procedure, a crane lift, a docking approach. The human author's wider interest is in symbiotic systems for tasks that are hard to reach, such as space debris capture, where human and machine each contribute what the other cannot.
+\end{itemize}
 
-\bibliographystyle{plain}
+\section{Conclusion}
+
+A co-pilot that rates, cues, boosts and then lets go can be built from simple parts: an expert that knows the right stick at every instant, a short list of skills anchored to the track, and a few rules for when to speak and when to help. Each part is written out above, and each can be inspected, changed and tested in a browser. In simulation the loop does what it should: it helps weak pilots without taking over, it stays out of an expert's way, and it withdraws as ratings rise. Whether it teaches people is the question we have not answered, and the one we most want someone to try.
+
+\section*{Note on AI collaboration}
+
+The idea, its motivation, the framing, and all design decisions and direction are the human author's. Claude Opus 5.5 (Anthropic) implemented the simulator, experiment harness, sweeps and figures, recorded the video, drafted this text and the project page under the human author's direction, and checked references against the web. The human author reviews and edits the final text. We list the AI as a collaborator because that is an accurate description of how the work was done, and we think honest attribution of this kind should become ordinary.
+
+\bibliographystyle{unsrtnat}
+\small
 \bibliography{refs}
+\normalsize
+
+\appendix
+\section{Default parameters}
+\label{app:params}
+
+\begin{table}[h]
+  \centering\small
+  \begin{tabularx}{\linewidth}{@{}l r X@{}}
+    \toprule
+    Parameter & Default & Meaning \\
+    \midrule
+    $\theta_{\max}$, $\omega_{\max}$ & 45$^\circ$, 180$^\circ$/s & Tilt limit (angle mode), yaw rate \\
+    $k_{\mathrm{tilt}}$, $k_{\mathrm{mot}}$ & 9, 14 s$^{-1}$ & Attitude and motor lags \\
+    $a_{\max}$, $c$ & 2.2\,$g$, 0.42 s$^{-1}$ & Thrust limit, linear drag \\
+    $m$, $v_{\max}$ & 0.8, 16 m/s & Acceleration margin and speed cap of the reference \\
+    $k_v$, $k_p$, lookahead & 3.5, 6, $0.2\lVert\vect v\rVert$ m & Expert gains \\
+    Onset fraction & 30\,\% & Beat onset relative to its demand peak \\
+    Probes & 6 of 8 & Reaction probes per calibration \\
+    Lead & $\mathrm{RT}+\tfrac12\mathrm{SD}+0.1$ s & Cue lead before a beat's onset \\
+    Uncued window & 1.1 s & How early an uncued beat opens \\
+    Response window & 1.0 s & How long a beat stays open after its onset time \\
+    Timing scale & 0.6 s & Beat timing score $\tfrac12+\tfrac12 e^{-|\delta|/0.6}$ \\
+    $\beta$ & 0.35 & Rating update per post \\
+    $\alpha_{\max}$, $N_f$ & 0.8, 6 & Help level and its fade with clean repetitions \\
+    Opposing-intent gain & 0.15 & $g$ when the pilot pushes against the expert \\
+    Mastery, streak, band & 0.75, 3, 2.5 m & Cue fading \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Using the repository with an AI agent}
+
+The repository (\url{https://github.com/CorelliaLab/symbiotic_hci}) contains the simulator as a single HTML file, a headless harness that runs its own code in Node.js, the sweeps and plotting scripts behind every figure, the video recording script, and \texttt{AGENTS.md}. That file states the house rules (the simulator stays single-file; figures are regenerated by scripts; every citation must pass a deterministic checker), the model with names matching the code, and a list of open questions with suggested first tasks. Pointing a coding agent at the repository and asking it to read \texttt{AGENTS.md} first is the intended way in.
+
 \end{document}

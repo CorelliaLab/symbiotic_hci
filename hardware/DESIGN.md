@@ -6,6 +6,8 @@ Starting points from the original notes (`media/inspiration/symbiotic-drone-orig
 - Haptic feedback knob: https://youtu.be/ip641WmY4pA
 - Modifying hobby servos: https://youtu.be/ECLrLupFW10
 
+The paper's *Toward hardware* section (Section 15) sets out the path: a force-feedback stick, then real thumbs on a desktop FPV simulator, then a real angle-mode quad, then the human retention study.
+
 Questions to answer here later:
 1. Directional cue on a 2-axis gimbal: a small BLDC or modified servo per axis, giving a short torque pulse in the cue direction.
 2. Cue vs shared control: should the same actuators also carry continuous haptic shared control (Abbink et al.), or only discrete cues?

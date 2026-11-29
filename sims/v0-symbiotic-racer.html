@@ -89,7 +89,7 @@ kbd{font:600 11.5px ui-monospace,monospace;background:#1e2733;border:1px solid #
   <div class="pane" id="fpvPane"><canvas id="fpv"></canvas><div class="tag">FPV · pilot view</div><div id="caption"></div>
     <div class="overlay" id="help"><div class="card">
       <h2>Fly with a co-pilot that teaches</h2>
-      <p>The co-pilot rates your skills on one lap, then helps only in the direction you are already pushing. Before a track feature it pulses the stick you should move (a cyan arrow, a short tone in that ear, and rumble on a gamepad). Move that way and you get a green confirm. Cues and help fade as you improve.</p>
+      <p>The co-pilot rates your skills on one lap, then helps only in the direction you are already pushing. Before a track feature it pulses the stick you should move (a cyan arrow, a short tone in that ear, and rumble on a gamepad). Move that way and you get a green confirm. Cues and help fade as you improve. We call this <b>HLAIF</b>, Human Learning from AI Feedback: the AI trains you, not the other way round.</p>
       <table>
         <tr><td>Throttle</td><td><kbd>W</kbd>/<kbd>S</kbd> (holds where you leave it)</td></tr>
         <tr><td>Yaw</td><td><kbd>A</kbd>/<kbd>D</kbd></td></tr>
@@ -263,7 +263,7 @@ function buildBeats(ref){
 
 /* ---------- Session: rating, cue timing, intent-gated assistance, fading ---------- */
 const CFG={assistMax:0.8,fadeN:6,beta:0.35,mastery:0.75,band:2.5,streakFade:3,openUncued:1.1,respWin:1.0,
-  thrDelta:0.08,thrAbs:0.06,axDelta:0.3,axAbs:0.15,probes:6};
+  thrDelta:0.08,thrAbs:0.06,axDelta:0.3,axAbs:0.15,probes:6,leadOffset:0};
 class Session{
   constructor(opts={}){
     this.gates=GATES; this.ref=buildRef(GATES); this.beats=buildBeats(this.ref);
@@ -275,7 +275,7 @@ class Session{
     this.setMode(opts.mode||'free');
   }
   emit(e){e.t=this.t;this.ev.push(e)}
-  lead(){return clamp(this.pilot.rt+0.5*this.pilot.rtSd+0.1,0.35,1.5)}
+  lead(){return clamp(this.pilot.rt+0.5*this.pilot.rtSd+0.1+CFG.leadOffset,0.2,2.0)}
   spawnAt(sq,speedFrac){
     const ref=this.ref,i=idxAtS(ref,sq),T=ref.T[i];
     this.d=makeDrone(ref.P[i],Math.atan2(T[2],T[0]),mul(T,ref.v[i]*speedFrac));
@@ -336,6 +336,7 @@ class Session{
     }
     if(this.assist!=='off'&&d.p[1]<1.6&&d.v[1]<-1)u.thr=Math.max(u.thr,ux.thr,0.75); // safety floor
     u.thr=clamp(u.thr,0,1);['yaw','pitch','roll'].forEach(a=>u[a]=clamp(u[a],-1,1));
+    this.uApplied=u; this.uHuman=uh;
     this.prevP=[...d.p]; stepDrone(d,u,dt);
     this.checkWorld(lapProg);
     if(this.lapActive)this.tickBeats(uh,this.prog-(this.lapStartProg||0));
@@ -392,7 +393,7 @@ class Session{
     if(gi===0){
       if(this.lapActive&&this.mode!=='drill')this.finishLap();
       if(res==='pass'||this.lapActive){this.lapActive=true;this.lapStartT=this.t;this.lapStartProg=Math.round(this.prog/this.ref.L)*this.ref.L;
-        this.beats.forEach(b=>this.bs[b.id]={st:'pending'});this.postAcc={};this.lapAcc={n:0,thr:0,yaw:0,att:0,speed:0,nh:0,gates:[],crashes:0,clips:0};}
+        this.beats.forEach(b=>this.bs[b.id]={st:'pending'});this.postAcc={};this.lapAcc={n:0,thr:0,yaw:0,att:0,speed:0,nh:0,gates:[],crashes:0,clips:0,cues:0,hits:0,misses:0,alpha:0,auth:0};}
       this.nextGate=1; return;
     }
     if(this.lapAcc)this.lapAcc.gates.push(q);
@@ -420,7 +421,7 @@ class Session{
         const cue=this.shouldCue(b), open=cue?lead:CFG.openUncued;
         if(ds<-4){st.st='done';continue}
         if(tto<=open){st.st='open';st.tOpen=this.t;st.u0=uh[b.axis];st.cued=cue;st.win=open+CFG.respWin;
-          if(cue)this.emit({type:'cue',beat:b.id,axis:b.axis,sign:b.sign,word:b.word,skill:b.skill});}
+          if(cue){this.emit({type:'cue',beat:b.id,axis:b.axis,sign:b.sign,word:b.word,skill:b.skill});if(this.lapAcc)this.lapAcc.cues++;}}
       }
       if(st.st==='open'){
         // success = the pilot moves the key axis the right way, by a clear step or by at least half what the expert wants
@@ -428,10 +429,10 @@ class Session{
         const ok=b.axis==='thr'?(dv>CFG.thrDelta||ab>Math.max(CFG.thrAbs,0.5*need)):(dv>CFG.axDelta||ab>Math.max(CFG.axAbs,0.5*need));
         if(ok){
           const late=-tto, timing=Math.exp(-Math.abs(late)/0.6), score=0.5+0.5*timing, lat=this.t-st.tOpen;
-          st.st='done'; this.addBeat(b,score); this.streak[b.id]++;
+          st.st='done'; this.addBeat(b,score); this.streak[b.id]++; if(this.lapAcc)this.lapAcc.hits++;
           if(st.cued&&lat<1.5&&lat>0.08){this.pilot.rt+=0.15*(lat-this.pilot.rt);this.pilot.rtN++;}
           this.emit({type:st.cued?'confirm':'hit',beat:b.id,axis:b.axis,sign:b.sign,skill:b.skill,late,lat});
-        } else if(this.t-st.tOpen>st.win){st.st='done';this.addBeat(b,0);this.streak[b.id]=0;
+        } else if(this.t-st.tOpen>st.win){st.st='done';this.addBeat(b,0);this.streak[b.id]=0;if(this.lapAcc)this.lapAcc.misses++;
           this.emit({type:'miss',beat:b.id,axis:b.axis,sign:b.sign,skill:b.skill,word:b.word});}
       }
     }
@@ -440,7 +441,10 @@ class Session{
   accumulate(){
     const d=this.d, ref=this.ref, i=this.near, A=this.lapAcc; if(!A)return;
     const e=sub(d.p,ref.P[i]), hz=Math.hypot(e[0],e[2]), sp=Math.hypot(d.v[0],d.v[2]);
-    A.n++; A.thr+=Math.exp(-Math.abs(e[1])/1.5); A.att+=Math.exp(-hz/2.5); A.speed+=Math.exp(-Math.abs(len(d.v)-ref.v[i])/4);
+    A.n++; A.thr+=Math.exp(-Math.abs(e[1])/1.5);
+    const al=this.alpha||{thr:0,yaw:0,pitch:0,roll:0}; A.alpha+=(al.thr+al.yaw+al.pitch+al.roll)/4;
+    // authority share: how much of the applied stick came from the co-pilot rather than the pilot
+    if(this.uApplied&&this.uHuman){let num=0,den=0;for(const ax of ['thr','yaw','pitch','roll']){const n0=ax==='thr'?HOVER:0;num+=Math.abs(this.uApplied[ax]-this.uHuman[ax]);den+=Math.abs(this.uApplied[ax]-n0)+1e-3;}A.auth+=num/den;} A.att+=Math.exp(-hz/2.5); A.speed+=Math.exp(-Math.abs(len(d.v)-ref.v[i])/4);
     if(sp>3){A.nh++;A.yaw+=Math.exp(-Math.abs(wrapPi(Math.atan2(d.v[2],d.v[0])-d.psi))/0.35)}
   }
   finishLap(){
@@ -452,7 +456,8 @@ class Session{
     this.updSkill('basics',(f.throttle+f.yaw+f.attitude)/3,first?1:0.5);
     const line=Math.pow(clamp(this.ref.lapTime/time,0,1),1.5)*(made/total);
     this.updSkill('line',line,first?1:0.5);
-    const lap={n:this.laps.length+1,mode:this.mode,time,ref:this.ref.lapTime,made,total,crashes:this.crashes,ratings:{...this.rating},rt:this.pilot.rt};
+    const lap={n:this.laps.length+1,mode:this.mode,time,ref:this.ref.lapTime,made,total,crashes:this.crashes,ratings:{...this.rating},rt:this.pilot.rt,
+      cues:A.cues,hits:A.hits,misses:A.misses,alpha:A.alpha/A.n,auth:A.auth/A.n,help:Object.fromEntries(SKILLS.map(s=>[s.id,this.assistLevel(s.id)])),fund:f};
     this.laps.push(lap); this.crashes=0; this.emit({type:'lap',...lap});
     if(this.mode==='calib'){this.mode='train';this.emit({type:'calibDone',lap});this.emit({type:'mode',mode:'train'});}
   }
@@ -477,7 +482,34 @@ class Session{
   }
   respawn(){this.crash('manual')}
 }
-root.SYM={V,QUAD,HOVER,GATES,SKILLS,SK,POSTS,AXIS_STICK,AXIS_WORD,CFG,buildRef,buildBeats,expert,stepDrone,makeDrone,upVec,fwdOf,rightOf,idxAtS,idxAtT,nearest,Session,setSeed};
+
+/* ---------- Synthetic pilot (used by the Watch-demo mode and by experiments/) ----------
+   A delayed, scaled, noisy copy of the expert's stick. After a cue it attends to the cued axis:
+   it reacts after cueRT and follows the expert on that axis for `attend` seconds. With learn>0 its
+   delay, gain error and noise shrink after every training lap. This is a stand-in for a person,
+   scripted to exercise the system; it is not a model of human motor learning. */
+function makePilot(S,o={}){
+  const P={delay:0.4,gain:0.7,noise:0.28,thrBias:-0.02,cueRT:0.35,attend:1.1,learn:0,respondsToCues:true,seed:7,...o};
+  let s=P.seed>>>0||1;const r=()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return ((s>>>0)%1e6)/1e6-0.5};
+  const buf=[],nz={thr:0,yaw:0,pitch:0,roll:0},attend={},hold={},base={thr:HOVER,yaw:0,pitch:0,roll:0};let laps=0;
+  return {P,
+    input(dt){
+      const t=S.t, ux=S.uStar||base;
+      if(S.mode==='probe'){const u={...base};for(const a in hold){const h=hold[a];if(t>=h.from&&t<h.to)u[a]=h.val;else if(t>=h.to)delete hold[a];}return u}
+      buf.push({t,u:ux});while(buf.length>1&&buf[1].t<=t-P.delay)buf.shift();const u0=buf[0].u;
+      for(const a in nz)nz[a]+=(r()*2*P.noise-nz[a])*Math.min(1,3*dt);
+      const u={thr:clamp(HOVER+P.gain*(u0.thr-HOVER)+P.thrBias+nz.thr*0.25,0,1),yaw:clamp(P.gain*u0.yaw+nz.yaw,-1,1),pitch:clamp(P.gain*u0.pitch+nz.pitch,-1,1),roll:clamp(P.gain*u0.roll+nz.roll,-1,1)};
+      for(const a in attend){const w=attend[a];if(t>=w.from&&t<w.to){const tg=ux[a],n0=a==='thr'?HOVER:0;u[a]=clamp(tg+(a==='thr'?0:0.25*w.sign)*(Math.abs(tg-n0)<0.2?1:0),a==='thr'?0:-1,1)}else if(t>=w.to)delete attend[a];}
+      return u;
+    },
+    onEvent(e){
+      const t=S.t;
+      if(e.type==='cue'&&e.probe){const rt=P.cueRT+0.03+Math.abs(r())*0.3;hold[e.axis]={from:t+rt,to:t+rt+0.45,val:e.axis==='thr'?HOVER+0.16*e.sign:0.7*e.sign};}
+      else if(e.type==='cue'&&P.respondsToCues){const rt=P.cueRT+Math.abs(r())*0.15;attend[e.axis]={from:t+rt,to:t+rt+P.attend,sign:e.sign};}
+      else if(e.type==='lap'&&P.learn>0){laps++;if(e.mode!=='calib'){const k=P.learn;P.delay=Math.max(0.12,P.delay*(1-0.25*k));P.gain=Math.min(0.95,P.gain+0.12*k);P.noise=Math.max(0.06,P.noise*(1-0.35*k));P.thrBias*=(1-0.5*k);}}
+    }};
+}
+root.SYM={makePilot,V,QUAD,HOVER,GATES,SKILLS,SK,POSTS,AXIS_STICK,AXIS_WORD,CFG,buildRef,buildBeats,expert,stepDrone,makeDrone,upVec,fwdOf,rightOf,idxAtS,idxAtT,nearest,Session,setSeed};
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 
@@ -488,6 +520,7 @@ root.SYM={V,QUAD,HOVER,GATES,SKILLS,SK,POSTS,AXIS_STICK,AXIS_WORD,CFG,buildRef,b
 const {V,QUAD,HOVER,SKILLS,SK,POSTS,AXIS_STICK,Session,upVec,fwdOf,rightOf,idxAtT}=SYM;
 const {add,sub,mul,dot,cross,len,norm,clamp}=V;
 const S=new Session(); window.session=S;
+let vclock=null; const nowMs=()=>vclock??performance.now(); // record mode drives a virtual clock
 const $=id=>document.getElementById(id);
 const fpv=$('fpv'), tp=$('tp'), fx=fpv.getContext('2d'), tx=tp.getContext('2d');
 let paused=false, eco=false, camMode='chase', showLine=true, lastFrame=0, statusMsg='Press Calibrate to begin.';
@@ -522,23 +555,23 @@ function cueOut(axis,sign){
   const [stick,dim]=AXIS_STICK[axis], pan=stick==='L'?-0.85:0.85, f=dim==='y'?(sign>0?880:520):(sign>0?740:620);
   tone(f,pan,0.07,'sine',0.18);tone(f,pan,0.07,'sine',0.18,0.11);
   const gp=gamepad(); if(gp&&gp.vibrationActuator&&gp.vibrationActuator.playEffect){gp.vibrationActuator.playEffect('dual-rumble',{duration:140,strongMagnitude:stick==='L'?0.7:0,weakMagnitude:stick==='R'?0.8:0}).catch(()=>{})}
-  cueFx.push({stick,dx:dim==='x'?sign:0,dy:dim==='y'?sign:0,kind:'cue',t0:performance.now()});
+  cueFx.push({stick,dx:dim==='x'?sign:0,dy:dim==='y'?sign:0,kind:'cue',t0:nowMs()});
 }
-function confirmOut(axis){const [stick]=AXIS_STICK[axis];tone(660,0,0.09,'triangle',0.12);tone(990,0,0.12,'triangle',0.12,0.08);cueFx.push({stick,kind:'ok',t0:performance.now()})}
+function confirmOut(axis){const [stick]=AXIS_STICK[axis];tone(660,0,0.09,'triangle',0.12);tone(990,0,0.12,'triangle',0.12,0.08);cueFx.push({stick,kind:'ok',t0:nowMs()})}
 
 /* ---------- event handling ---------- */
 function handleEvents(){
   for(const e of S.ev){
     if(demo)demo.onEvent(e);
     if(e.type==='cue'){cueOut(e.axis,e.sign);statusMsg=(e.probe?'Reaction probe: ':'Cue: ')+e.word+(e.skill?' · '+SK[e.skill].name:'');}
-    else if(e.type==='confirm'){confirmOut(e.axis||'roll');if(e.skill)flashSkill[e.skill]=performance.now();if(e.probe)statusMsg=`Probe ${S.probe.n}/${SYM.CFG.probes}: ${(e.rt*1000|0)} ms`;}
-    else if(e.type==='hit'){if(e.skill)flashSkill[e.skill]=performance.now()}
+    else if(e.type==='confirm'){confirmOut(e.axis||'roll');if(e.skill)flashSkill[e.skill]=nowMs();if(e.probe)statusMsg=`Probe ${S.probe.n}/${SYM.CFG.probes}: ${(e.rt*1000|0)} ms`;}
+    else if(e.type==='hit'){if(e.skill)flashSkill[e.skill]=nowMs()}
     else if(e.type==='wrong')statusMsg='Other way. Next probe soon.';
     else if(e.type==='probesDone'){statusMsg=`Reaction time ${(e.rt*1000|0)} ± ${(e.sd*1000|0)} ms. Rating lap: fly through the gates, no cues.`;}
     else if(e.type==='lap'){statusMsg=`Lap ${e.n}: ${e.time.toFixed(1)} s (ideal ${e.ref.toFixed(1)} s), ${e.made}/${e.total} gates.`}
     else if(e.type==='calibDone'){showSummary(e.lap,demo?7000:12000)}
     else if(e.type==='crash'&&e.why!=='manual')statusMsg='Crashed. Respawned at the last gate.';
-    else if(e.type==='drillRep'){statusMsg=`Drill ${SK[e.skill].name}: ${e.ok?'clean':'again'} · ${e.clean}/${e.reps} clean · streak ${e.streak}`;if(e.ok)flashSkill[e.skill]=performance.now();}
+    else if(e.type==='drillRep'){statusMsg=`Drill ${SK[e.skill].name}: ${e.ok?'clean':'again'} · ${e.clean}/${e.reps} clean · streak ${e.streak}`;if(e.ok)flashSkill[e.skill]=nowMs();}
     else if(e.type==='mode')syncButtons();
   }
   S.ev.length=0;
@@ -597,7 +630,7 @@ function drawStick(ctx,x,y,s,stick,u,dpr){
   ctx.strokeStyle='#ffffff55';ctx.lineWidth=1*dpr;ctx.strokeRect(x,y,s,s);
   const sx=stick==='L'?u.yaw:u.roll, sy=stick==='L'?(u.thr-0.5)*2:u.pitch;
   ctx.beginPath();ctx.arc(x+s/2+sx*s/2*0.9,y+s/2-sy*s/2*0.9,4*dpr,0,7);ctx.fillStyle='#e6edf3';ctx.fill();
-  const now=performance.now();
+  const now=nowMs();
   for(const f of cueFx){if(f.stick!==stick)continue;const a=(now-f.t0)/1000;
     if(f.kind==='cue'&&a<0.9){const pulse=0.5+0.5*Math.sin(a*25),cx=x+s/2,cy=y+s/2,L=s*0.42;
       ctx.strokeStyle=`rgba(56,214,245,${0.45+0.55*pulse})`;ctx.lineWidth=3*dpr;ctx.beginPath();ctx.moveTo(cx,cy);const ex=cx+f.dx*L,ey=cy-f.dy*L;ctx.lineTo(ex,ey);
@@ -666,7 +699,7 @@ function tipHTML(s){const r=S.rating[s.id],posts=S.beats.filter(b=>b.skill===s.i
 function showTip(s,e){tip.innerHTML=tipHTML(s);tip.style.display='block';moveTip(e)}
 function moveTip(e){const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.min(innerWidth-w-8,e.clientX+14)+'px';tip.style.top=Math.min(innerHeight-h-8,e.clientY+14)+'px'}
 function updateTree(){
-  const now=performance.now();
+  const now=nowMs();
   SKILLS.forEach(s=>{const n=nodes[s.id],r=S.rating[s.id];n.ring.setAttribute('stroke',col(r));n.ring.setAttribute('stroke-dasharray',`${(r||0)*CIRC} ${CIRC}`);
     n.v.textContent=r==null?'–':Math.round(r*100);n.g.classList.toggle('active',S.active===s.id);n.g.classList.toggle('flash',now-(flashSkill[s.id]||0)<600);
     n.g.classList.toggle('drill',S.mode==='drill'&&S.drill&&S.drill.skill===s.id)});
@@ -708,27 +741,7 @@ function showSummary(lap,ms=12000){
    Scripted for show, not a model of real learning: each lap the pilot's delay, gain error and
    noise shrink a little, and a cue makes them follow the expert on that axis for a moment. */
 let demo=null;
-function makeDemo(){
-  let seed=7;const r=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return ((seed>>>0)%1e6)/1e6-0.5};
-  const P={delay:0.4,gain:0.7,noise:0.28,thrBias:-0.02}, buf=[], nz={thr:0,yaw:0,pitch:0,roll:0}, attend={}, hold={};
-  let base={thr:HOVER,yaw:0,pitch:0,roll:0}, lapsSeen=0;
-  return {P,
-    input(dt){
-      const t=S.t, ux=S.uStar||{thr:HOVER,yaw:0,pitch:0,roll:0};
-      if(S.mode==='probe'){const u={...base};for(const a in hold){const h=hold[a];if(t>=h.from&&t<h.to)u[a]=h.val;else if(t>=h.to)delete hold[a];}return u}
-      buf.push({t,u:ux});while(buf.length>1&&buf[1].t<=t-P.delay)buf.shift();const u0=buf[0].u;
-      for(const a in nz)nz[a]+=(r()*2*P.noise-nz[a])*Math.min(1,3*dt);
-      const u={thr:clamp(HOVER+P.gain*(u0.thr-HOVER)+P.thrBias+nz.thr*0.25,0,1),yaw:clamp(P.gain*u0.yaw+nz.yaw,-1,1),pitch:clamp(P.gain*u0.pitch+nz.pitch,-1,1),roll:clamp(P.gain*u0.roll+nz.roll,-1,1)};
-      for(const a in attend){const w=attend[a];if(t>=w.from&&t<w.to){const tgt=ux[a],n0=a==='thr'?HOVER:0;u[a]=clamp(tgt+(a==='thr'?0:0.25*w.sign)*(Math.abs(tgt-n0)<0.2?1:0),a==='thr'?0:-1,1)}else if(t>=w.to)delete attend[a];}
-      return u;
-    },
-    onEvent(e){
-      const t=S.t;
-      if(e.type==='cue'&&e.probe){const rt=0.38+Math.abs(r())*0.3;hold[e.axis]={from:t+rt,to:t+rt+0.45,val:e.axis==='thr'?HOVER+0.16*e.sign:0.7*e.sign};}
-      else if(e.type==='cue'){const rt=0.3+Math.abs(r())*0.15;attend[e.axis]={from:t+rt,to:t+rt+1.1,sign:e.sign};}
-      else if(e.type==='lap'){lapsSeen++;if(lapsSeen>1||e.mode!=='calib'){P.delay=Math.max(0.12,P.delay*0.75);P.gain=Math.min(0.95,P.gain+0.12);P.noise=Math.max(0.06,P.noise*0.65);P.thrBias*=0.5;}}
-    }};
-}
+function makeDemo(){const p=SYM.makePilot(S,{learn:1,seed:7});return {P:p.P,input:dt=>p.input(dt),onEvent:e=>p.onEvent(e)}}
 function startDemo(){
   audioInit();$('help').style.display='none';demo=makeDemo();kThr=HOVER;S.assist='adaptive';S.cuesOn=true;$('bCues').classList.add('on');
   S.setMode('probe');syncButtons();statusMsg='Demo: a simulated beginner. Press any key or move a stick to take over.';
@@ -749,7 +762,7 @@ function updateCaption(){
 $('bDemo').onclick=()=>demo?stopDemo('button'):startDemo();$('hDemo').onclick=startDemo;
 
 /* ---------- loop: fixed-step physics, throttled rendering ---------- */
-const DT=1/120;let acc=0,lastT=performance.now(),treeT=0;
+const DT=1/120;let acc=0,lastT=nowMs(),treeT=0;
 function frame(now){
   requestAnimationFrame(frame);
   if(document.hidden){lastT=now;return}
@@ -763,7 +776,20 @@ function frame(now){
   drawFPV();drawThird();
   if(now-treeT>200){treeT=now;updateTree();updateCaption();$('status').textContent=paused?'Paused (P to resume)':statusMsg}
 }
-syncButtons();requestAnimationFrame(frame);
+syncButtons();
+if(/[?&]record\b/.test(location.search)){
+  // Record mode (experiments/record_video.mjs): no real-time loop; the recorder steps sim time and renders frames.
+  vclock=0;$('help').style.display='none';
+  window.__rec={S,
+    startDemo(){startDemo()},
+    step(simSeconds){let n=Math.round(simSeconds/DT);while(n-->0){const u=readInput(DT);S.tick(DT,u);handleEvents();
+      if(!trail.length||len(sub(trail[trail.length-1],S.d.p))>0.8){trail.push([...S.d.p]);if(trail.length>260)trail.shift()}}},
+    render(videoMs){vclock+=videoMs;handleEvents();for(let i=cueFx.length-1;i>=0;i--)if(vclock-cueFx[i].t0>1200)cueFx.splice(i,1);
+      drawFPV();drawThird();updateTree();updateCaption();$('status').textContent=statusMsg;},
+    hideCaption(){$('caption').style.visibility='hidden'},showCaption(){$('caption').style.visibility='visible'},
+    closeOverlays(){document.querySelectorAll('#fpvPane .overlay').forEach(o=>{if(o.id!=='help')o.remove()})},
+    hover(id){hover=id;const s=SK[id];if(!id){tip.style.display='none';return}const g=nodes[id].g.getBoundingClientRect();tip.innerHTML=tipHTML(s);tip.style.display='block';tip.style.left=Math.max(8,g.left-300)+'px';tip.style.top=(g.top+g.height+6)+'px'}};
+} else requestAnimationFrame(frame);
 })();
 </script>
 </body>

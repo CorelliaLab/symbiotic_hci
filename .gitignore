@@ -1,0 +1,11 @@
+experiments/frames/
+*.aux
+*.log
+*.out
+*.blg
+*.bbl
+*.fls
+*.fdb_latexmk
+paper/symbiotic-drone.pdf
+node_modules/
+.DS_Store

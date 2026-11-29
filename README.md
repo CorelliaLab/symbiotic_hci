@@ -1,4 +1,4 @@
-# Symbiotic HCI: a co-pilot that teaches you to race
+# CrossFade: A Symbiotic Drone That Teaches You to Fly, Then Lets Go
 
 *An Open Perspective, in the same format as [slugbot](https://github.com/CorelliaLab/slugbot). **[Project page](https://corellialab.github.io/symbiotic_hci/) · [Paper (PDF)](https://corellialab.github.io/symbiotic_hci/symbiotic-drone-perspective.pdf) · [Video](media/symbiotic-racer.mp4)***
 

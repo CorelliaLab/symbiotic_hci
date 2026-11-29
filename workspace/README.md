@@ -14,6 +14,7 @@ This is where the work happens until the sim is solid enough to become the persp
 
 Open [`sim/v0-symbiotic-racer.html`](sim/v0-symbiotic-racer.html) in Chrome or Firefox. It is a single file with no build step and no dependencies. Keyboard works. A gamepad is better, and Chrome will rumble it.
 
+0. **Watch demo** (optional). A simulated beginner goes through the steps below while you watch the cues, confirms and skill tree. Press any key or move a stick to take over.
 1. **Calibrate.** Six reaction-time probes: a cyan arrow pulses on one stick, with a tone in that ear (and rumble), and you push that way. Then one **rating lap** with no cues and no help, apart from a floor that stops you hitting the ground.
 2. **Train.** Laps with adaptive help and cue/confirm pairs. Watch the skill tree light up as you reach each skill post.
 3. **Drill.** Click any skill node to loop just that segment of track until you fly it cleanly.

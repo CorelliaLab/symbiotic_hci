@@ -1,0 +1,26 @@
+track 355 m, reference lap 30.78 s, v 7.2..16.0 m/s
+beats (11): coord:roll right@36m, climb:throttle up@74m, dive:throttle down@92m, brake:pitch back@122m, brake:roll right@129m, slalom:roll left@167m, slalom:roll right@186m, slalom:roll left@205m, splits:throttle down@228m, splits:roll right@229m, coord:roll right@272m
+
+expert       assist=off      laps: 30.7s 12/12 | 30.7s 12/12 | 30.7s 12/12
+   gates pass/miss 33/0 clips 0 crashes 0 cues 22 confirms 22 misses 0
+   ratings basics:89 throttle:92 yaw:91 attitude:84 speed:91 coord:87 align:86 climb:74 dive:82 brake:86 slalom:74 splits:87 line:100
+
+expert       assist=adaptive laps: 30.7s 12/12 | 30.7s 12/12 | 30.7s 12/12
+   gates pass/miss 33/0 clips 0 crashes 0 cues 22 confirms 22 misses 0
+   ratings basics:89 throttle:92 yaw:91 attitude:84 speed:91 coord:87 align:86 climb:74 dive:82 brake:85 slalom:74 splits:87 line:100
+
+intermediate assist=off      laps: 42.4s 9/12 | 43.0s 11/12 | 43.9s 11/12
+   gates pass/miss 24/5 clips 5 crashes 0 cues 22 confirms 22 misses 0
+   ratings basics:59 throttle:71 yaw:40 attitude:64 speed:55 coord:70 align:45 climb:43 dive:63 brake:58 slalom:53 splits:60 line:52
+
+intermediate assist=adaptive laps: 42.4s 9/12 | 34.5s 12/12 | 33.7s 9/12
+   gates pass/miss 25/6 clips 2 crashes 0 cues 22 confirms 22 misses 0
+   ratings basics:70 throttle:79 yaw:59 attitude:72 speed:71 coord:78 align:63 climb:45 dive:75 brake:67 slalom:53 splits:66 line:65
+
+novice       assist=off      laps: 96.0s 4/12 | 91.2s 4/12 | 100.6s 3/12
+   gates pass/miss 3/25 clips 5 crashes 0 cues 22 confirms 18 misses 6
+   ratings basics:40 throttle:35 yaw:37 attitude:47 speed:26 coord:42 align:8 climb:44 dive:1 brake:22 slalom:45 splits:46 line:5
+
+novice       assist=adaptive laps: 97.8s 3/12 | 48.0s 8/12 | 52.4s 9/12
+   gates pass/miss 11/16 clips 7 crashes 0 cues 22 confirms 21 misses 3
+   ratings basics:43 throttle:46 yaw:37 attitude:47 speed:44 coord:48 align:24 climb:40 dive:40 brake:32 slalom:47 splits:41 line:27

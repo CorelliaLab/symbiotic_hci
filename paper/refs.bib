@@ -1,0 +1,269 @@
+% Bibliography for the symbiotic drone perspective.
+% Rules: every entry has a DOI or a URL; keys are author+year+word.
+% Check with: python3 paper/tools/check_refs.py   (add --online to resolve links)
+% Annotated notes on how each source shaped the prototype: workspace/notes/literature.md
+
+% ---------------------------------------------------------------- drone racing
+@article{foehn2021timeoptimal,
+  author  = {Foehn, Philipp and Romero, Angel and Scaramuzza, Davide},
+  title   = {Time-optimal planning for quadrotor waypoint flight},
+  journal = {Science Robotics},
+  volume  = {6},
+  number  = {56},
+  pages   = {eabh1221},
+  year    = {2021},
+  doi     = {10.1126/scirobotics.abh1221}
+}
+
+@article{kaufmann2023champion,
+  author  = {Kaufmann, Elia and Bauersfeld, Leonard and Loquercio, Antonio and M{\"u}ller, Matthias and Koltun, Vladlen and Scaramuzza, Davide},
+  title   = {Champion-level drone racing using deep reinforcement learning},
+  journal = {Nature},
+  volume  = {620},
+  number  = {7976},
+  pages   = {982--987},
+  year    = {2023},
+  doi     = {10.1038/s41586-023-06419-4}
+}
+
+@article{song2023reaching,
+  author  = {Song, Yunlong and Romero, Angel and M{\"u}ller, Matthias and Koltun, Vladlen and Scaramuzza, Davide},
+  title   = {Reaching the limit in autonomous racing: Optimal control versus reinforcement learning},
+  journal = {Science Robotics},
+  volume  = {8},
+  number  = {82},
+  pages   = {eadg1462},
+  year    = {2023},
+  doi     = {10.1126/scirobotics.adg1462}
+}
+
+@article{pfeiffer2021human,
+  author  = {Pfeiffer, Christian and Scaramuzza, Davide},
+  title   = {Human-Piloted Drone Racing: Visual Processing and Control},
+  journal = {IEEE Robotics and Automation Letters},
+  volume  = {6},
+  number  = {2},
+  pages   = {3467--3474},
+  year    = {2021},
+  doi     = {10.1109/LRA.2021.3064282}
+}
+
+% ---------------------------------------------------------------- lap simulation / F1-style data
+@misc{fastf1,
+  author = {{The FastF1 contributors}},
+  title  = {FastF1: a Python package for accessing and analyzing Formula 1 results, schedules, timing data and telemetry},
+  year   = {2024},
+  url    = {https://github.com/theOehrly/Fast-F1}
+}
+
+% ---------------------------------------------------------------- shared control and trust
+@article{abbink2012haptic,
+  author  = {Abbink, David A. and Mulder, Mark and Boer, Erwin R.},
+  title   = {Haptic shared control: smoothly shifting control authority?},
+  journal = {Cognition, Technology \& Work},
+  volume  = {14},
+  number  = {1},
+  pages   = {19--28},
+  year    = {2012},
+  doi     = {10.1007/s10111-011-0192-5}
+}
+
+@article{dragan2013policy,
+  author  = {Dragan, Anca D. and Srinivasa, Siddhartha S.},
+  title   = {A policy-blending formalism for shared control},
+  journal = {The International Journal of Robotics Research},
+  volume  = {32},
+  number  = {7},
+  pages   = {790--805},
+  year    = {2013},
+  doi     = {10.1177/0278364913490324}
+}
+
+@article{lee2004trust,
+  author  = {Lee, John D. and See, Katrina A.},
+  title   = {Trust in Automation: Designing for Appropriate Reliance},
+  journal = {Human Factors},
+  volume  = {46},
+  number  = {1},
+  pages   = {50--80},
+  year    = {2004},
+  doi     = {10.1518/hfes.46.1.50_30392}
+}
+
+@article{bainbridge1983ironies,
+  author  = {Bainbridge, Lisanne},
+  title   = {Ironies of automation},
+  journal = {Automatica},
+  volume  = {19},
+  number  = {6},
+  pages   = {775--779},
+  year    = {1983},
+  doi     = {10.1016/0005-1098(83)90046-8}
+}
+
+% ---------------------------------------------------------------- motor learning: guidance, feedback, fading
+@article{salmoni1984knowledge,
+  author  = {Salmoni, Alan W. and Schmidt, Richard A. and Walter, Charles B.},
+  title   = {Knowledge of results and motor learning: A review and critical reappraisal},
+  journal = {Psychological Bulletin},
+  volume  = {95},
+  number  = {3},
+  pages   = {355--386},
+  year    = {1984},
+  doi     = {10.1037/0033-2909.95.3.355}
+}
+
+@article{winstein1990reduced,
+  author  = {Winstein, Carolee J. and Schmidt, Richard A.},
+  title   = {Reduced frequency of knowledge of results enhances motor skill learning},
+  journal = {Journal of Experimental Psychology: Learning, Memory, and Cognition},
+  volume  = {16},
+  number  = {4},
+  pages   = {677--691},
+  year    = {1990},
+  doi     = {10.1037/0278-7393.16.4.677}
+}
+
+@article{sigrist2013augmented,
+  author  = {Sigrist, Roland and Rauter, Georg and Riener, Robert and Wolf, Peter},
+  title   = {Augmented visual, auditory, haptic, and multimodal feedback in motor learning: A review},
+  journal = {Psychonomic Bulletin \& Review},
+  volume  = {20},
+  number  = {1},
+  pages   = {21--53},
+  year    = {2013},
+  doi     = {10.3758/s13423-012-0333-8}
+}
+
+@article{marchalcrespo2009review,
+  author  = {Marchal-Crespo, Laura and Reinkensmeyer, David J.},
+  title   = {Review of control strategies for robotic movement training after neurologic injury},
+  journal = {Journal of NeuroEngineering and Rehabilitation},
+  volume  = {6},
+  pages   = {20},
+  year    = {2009},
+  doi     = {10.1186/1743-0003-6-20}
+}
+
+@article{marchalcrespo2010effect,
+  author  = {Marchal-Crespo, Laura and McHughen, Stephanie and Cramer, Steven C. and Reinkensmeyer, David J.},
+  title   = {The effect of haptic guidance, aging, and initial skill level on motor learning of a steering task},
+  journal = {Experimental Brain Research},
+  volume  = {201},
+  number  = {2},
+  pages   = {209--220},
+  year    = {2010},
+  doi     = {10.1007/s00221-009-2026-8}
+}
+
+% ---------------------------------------------------------------- skill decomposition, part-task training, chunking
+@article{wightman1985parttask,
+  author  = {Wightman, Dennis C. and Lintern, Gavan},
+  title   = {Part-Task Training for Tracking and Manual Control},
+  journal = {Human Factors},
+  volume  = {27},
+  number  = {3},
+  pages   = {267--283},
+  year    = {1985},
+  doi     = {10.1177/001872088502700304}
+}
+
+@article{wulf2002principles,
+  author  = {Wulf, Gabriele and Shea, Charles H.},
+  title   = {Principles derived from the study of simple skills do not generalize to complex skill learning},
+  journal = {Psychonomic Bulletin \& Review},
+  volume  = {9},
+  number  = {2},
+  pages   = {185--211},
+  year    = {2002},
+  doi     = {10.3758/BF03196276}
+}
+
+@article{sakai2003chunking,
+  author  = {Sakai, Katsuyuki and Kitaguchi, Katsuya and Hikosaka, Okihide},
+  title   = {Chunking during human visuomotor sequence learning},
+  journal = {Experimental Brain Research},
+  volume  = {152},
+  number  = {2},
+  pages   = {229--242},
+  year    = {2003},
+  doi     = {10.1007/s00221-003-1548-8}
+}
+
+@inproceedings{niekum2012learning,
+  author    = {Niekum, Scott and Osentoski, Sarah and Konidaris, George and Barto, Andrew G.},
+  title     = {Learning and generalization of complex tasks from unstructured demonstrations},
+  booktitle = {IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  pages     = {5239--5246},
+  year      = {2012},
+  doi       = {10.1109/IROS.2012.6386006}
+}
+
+@article{hick1952rate,
+  author  = {Hick, William E.},
+  title   = {On the rate of gain of information},
+  journal = {Quarterly Journal of Experimental Psychology},
+  volume  = {4},
+  number  = {1},
+  pages   = {11--26},
+  year    = {1952},
+  doi     = {10.1080/17470215208416600}
+}
+
+% ---------------------------------------------------------------- learning from feedback (the RLHF / RLAIF naming)
+@inproceedings{christiano2017deep,
+  author    = {Christiano, Paul F. and Leike, Jan and Brown, Tom B. and Martic, Miljan and Legg, Shane and Amodei, Dario},
+  title     = {Deep Reinforcement Learning from Human Preferences},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2017},
+  url       = {https://arxiv.org/abs/1706.03741}
+}
+
+@misc{bai2022constitutional,
+  author = {Bai, Yuntao and Kadavath, Saurav and Kundu, Sandipan and Askell, Amanda and others},
+  title  = {Constitutional AI: Harmlessness from AI Feedback},
+  year   = {2022},
+  url    = {https://arxiv.org/abs/2212.08073}
+}
+
+% ---------------------------------------------------------------- inspiration (not part of this work)
+@misc{collinsworth2021allies,
+  author = {Collinsworth, Bryan and Mach, Michal},
+  title  = {Bringing Allies to Life in The Last of Us Part II},
+  year   = {2021},
+  note   = {Game Developers Conference talk},
+  url    = {https://gdcvault.com/play/1027207/Bringing-Allies-to-Life-in}
+}
+
+@misc{aiandgames2022tlou2,
+  author = {{AI and Games}},
+  title  = {Analysing the AI of The Last of Us Part II (AI and Games \#70)},
+  year   = {2022},
+  note   = {Video; CAP/PAP discussion from about 18:27},
+  url    = {https://youtu.be/BghECmeLda0}
+}
+
+@misc{bloomberg_drl_dubai,
+  author = {{Bloomberg}},
+  title  = {Drone Racing League in Dubai},
+  year   = {2019},
+  note   = {Video},
+  url    = {https://www.youtube.com/watch?v=pZ0viMxYDA4}
+}
+
+@misc{uzh_human_vs_autonomous,
+  author = {{University of Zurich Robotics and Perception Group}},
+  title  = {Human versus autonomous drone racing},
+  year   = {2023},
+  note   = {Video},
+  url    = {https://www.youtube.com/watch?v=EtRXay2kqtc}
+}
+
+% ---------------------------------------------------------------- platform
+@misc{w3c_gamepad,
+  author = {{W3C}},
+  title  = {Gamepad},
+  year   = {2024},
+  note   = {W3C Working Draft; vibration via the GamepadHapticActuator interface},
+  url    = {https://www.w3.org/TR/gamepad/}
+}

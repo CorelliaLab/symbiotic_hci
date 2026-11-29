@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If this project sparks something for you, please cite it."
+title: "Symbiotic HCI: a co-pilot that teaches you to race (work in progress)"
+type: software
+license: MIT
+repository-code: "https://github.com/CorelliaLab/symbiotic_hci"
+authors:
+  - family-names: "Simmons"
+    given-names: "Von"
+    affiliation: "Independent researcher"
+  - name: "Claude Opus 5.5 (Anthropic), AI collaborator: implementation"

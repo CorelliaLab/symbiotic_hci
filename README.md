@@ -14,7 +14,7 @@ Over time it hands control back and fades out, until the pilot flies like a pro 
 
 ## Try it
 
-Open [`workspace/sim/v0-symbiotic-racer.html`](workspace/sim/v0-symbiotic-racer.html) in a browser. It is one file, with no install and no build step. Press **Calibrate**.
+**Live:** https://corellialab.github.io/symbiotic_hci/sims/v0-symbiotic-racer.html (or open [`workspace/sim/v0-symbiotic-racer.html`](workspace/sim/v0-symbiotic-racer.html) locally). It is one file, with no install and no build step. Press **Calibrate**.
 
 ## What's here
 

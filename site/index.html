@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Symbiotic Racer: A Co-Pilot That Teaches Novices to Fly FPV, Then Lets Go</title>
-<meta name="description" content="A perspective on HLAIF, Human Learning from AI Feedback: a drone-racing co-pilot that rates a novice on one lap, cues each move a reaction time ahead, boosts only what they are already doing, and fades out. Browser simulator, sweeps, paper and video.">
+<meta name="description" content="A perspective on CrossFade, a drone-racing co-pilot whose training loop, FADE (Feedback-Assisted Development of Expertise), that rates a novice on one lap, cues each move a reaction time ahead, boosts only what they are already doing, and fades out. Browser simulator, sweeps, paper and video.">
 <meta property="og:title" content="Symbiotic Racer: A Co-Pilot That Teaches Novices to Fly FPV, Then Lets Go">
 <meta property="og:image" content="figures/fig_teaser.png">
 <style>
@@ -97,17 +97,17 @@
 
 <h2>Abstract</h2>
 <div class="abstract">
-Most people who pick up a first-person-view (FPV) racing drone crash it within seconds. We ask what it would take for someone who has never held a game controller to fly a race line on their first day, and then keep improving until they no longer need help. We describe a <em>symbiotic co-pilot</em> built from four parts. An expert controller computes, at every instant, the stick inputs a strong pilot would make. A hand-written skill tree breaks racing into thirteen skills, and each skill is anchored to the track as a short <em>skill post</em>: a few timed stick movements (beats), an idea we borrow from the ally AI of <i>The Last of Us Part II</i>. A one-lap calibration measures the pilot's reaction time and rates every skill. During training, the co-pilot cues each beat one reaction time ahead with a directional pulse on the stick, confirms it when the pilot gets it right, and blends in expert input only along axes where the pilot is already pushing the right way. As ratings rise, cues and help fade. We call this loop <b>Human Learning from AI Feedback (HLAIF)</b>: the inverse of reinforcement learning from human feedback, where people train a model, because here the model trains the person. In simulation the help is invisible to an expert (0.4% of stick authority), cuts a beginner's lap from 54 s to 40 s while staying a minority partner, and withdraws itself: cues fall from 11 per lap to between 0 and 2 within six laps. These are scripted synthetic pilots, not people. We release the simulator, the sweeps and figures, and a plan for taking the system to hardware and to a human retention study.
+Most people who pick up a first-person-view (FPV) racing drone crash it within seconds. We ask what it would take for someone who has never held a game controller to fly a race line on their first day, and then keep improving until they no longer need help. We describe a <em>symbiotic co-pilot</em> built from four parts. An expert controller computes, at every instant, the stick inputs a strong pilot would make. A hand-written skill tree breaks racing into thirteen skills, and each skill is anchored to the track as a short <em>skill post</em>: a few timed stick movements (beats), an idea we borrow from the ally AI of <i>The Last of Us Part II</i>. A one-lap calibration measures the pilot's reaction time and rates every skill. During training, the co-pilot cues each beat one reaction time ahead with a directional pulse on the stick, confirms it when the pilot gets it right, and blends in expert input only along axes where the pilot is already pushing the right way. As ratings rise, cues and help fade. We call the co-pilot <b>CrossFade</b>, after a DJ's crossfade: control and skill shift from the AI to the pilot over time. Its training loop is <b>FADE</b>, Feedback-Assisted Development of Expertise: the inverse of reinforcement learning from human feedback, because here the AI trains the person. In simulation the help is invisible to an expert (0.4% of stick authority), cuts a beginner's lap from 54 s to 40 s while staying a minority partner, and withdraws itself: cues fall from 11 per lap to between 0 and 2 within six laps. These are scripted synthetic pilots, not people. We release the simulator, the sweeps and figures, and a plan for taking the system to hardware and to a human retention study.
 </div>
 
 <h2 id="video">Video</h2>
 <video controls playsinline preload="metadata" poster="media/poster.jpg">
   <source src="media/symbiotic-racer.mp4" type="video/mp4">
 </video>
-<figcaption>About a minute and three quarters: what the skill tree means, then each phase of HLAIF from the simulator's <b>Watch demo</b>, ending with the co-pilot letting go over ten laps. Every frame of flight is the real simulator, flown by its simulated beginner.</figcaption>
+<figcaption>About a minute and three quarters: what the skill tree means, then each phase of FADE from the simulator's <b>Watch demo</b>, ending with the co-pilot letting go over ten laps. Every frame of flight is the real simulator, flown by its simulated beginner.</figcaption>
 
-<h2>HLAIF, phase by phase</h2>
-<p>In RLHF, people give feedback and an AI learns. HLAIF turns that around: the AI gives the feedback and the <em>person</em> learns. The co-pilot's whole job is to make itself unnecessary.</p>
+<h2>CrossFade, phase by phase</h2>
+<p>Like a DJ crossfading from one track to the next, CrossFade slides control from the AI to the pilot. Its training loop, <b>FADE</b> (Feedback-Assisted Development of Expertise), is the reverse of the usual arrangement in AI: instead of people giving feedback so an AI learns, the AI gives the feedback and the <em>person</em> learns. The co-pilot's whole job is to make itself unnecessary.</p>
 
 <div class="phase">
   <img src="media/gifs/1-skill-tree.gif" alt="Animation of the skill tree lighting up tier by tier" loading="lazy">
@@ -147,8 +147,8 @@ Most people who pick up a first-person-view (FPV) racing drone crash it within s
   <figure style="margin:0"><img class="light" src="figures/fig_rating.png" alt="Heatmap of skill ratings for five pilots after one lap"><figcaption>One unaided lap separates five pilots, from expert to novice, skill by skill.</figcaption></figure>
 </div>
 <figure>
-  <img class="light" src="figures/fig_training.png" alt="Ten laps under HLAIF, help that never fades, and no help">
-  <figcaption>Ten laps of a learning simulated beginner. HLAIF (teal) fades its cues and its share of control as ratings rise; the same help without fading (gold) keeps cueing all 11 beats every lap. The pilot's improvement is scripted and identical in every condition, which is why lap times converge.</figcaption>
+  <img class="light" src="figures/fig_training.png" alt="Ten laps under FADE, help that never fades, and no help">
+  <figcaption>Ten laps of a learning simulated beginner. FADE (teal) fades its cues and its share of control as ratings rise; the same help without fading (gold) keeps cueing all 11 beats every lap. The pilot's improvement is scripted and identical in every condition, which is why lap times converge.</figcaption>
 </figure>
 <div class="two">
   <figure style="margin:0"><img class="light" src="figures/fig_signals.png" alt="Reference speed and axis-demand signals with beat onsets"><figcaption>Beats are placed automatically, where the ideal line's demand on an axis first reaches 30% of its peak.</figcaption></figure>
@@ -161,7 +161,7 @@ Most people who pick up a first-person-view (FPV) racing drone crash it within s
   <li><b>A stick that can push.</b> A force-feedback gimbal in a standard radio, so a cue is a real directional pulse under the thumb and help is a light spring the pilot can always overpower.</li>
   <li><b>Real thumbs, simulated drone.</b> Run the same loop against a desktop FPV simulator with that radio, to test the haptic channel and timing at no risk.</li>
   <li><b>A real quad in angle mode.</b> Motion capture or onboard visual-inertial odometry for state, the co-pilot on the ground station between radio and transmitter, a small ducted quad in a netted space.</li>
-  <li><b>The human study.</b> Beginners in three groups (HLAIF, never-fading help, practice alone), all tested without help the next day and on a new track. That is the experiment that answers whether this teaches people.</li>
+  <li><b>The human study.</b> Beginners in three groups (FADE, never-fading help, practice alone), all tested without help the next day and on a new track. That is the experiment that answers whether this teaches people.</li>
 </ul>
 
 <h2>Use it with your AI agent</h2>
@@ -201,7 +201,7 @@ node experiments/run_sweeps.mjs all && python3 experiments/plot.py
 <p style="margin-top:18px">And the original shelved notes, before any code: the inverted skill tree, the three levels of augmentation, discovery and calibration, and links on haptics and trust. <a href="media/inspiration/symbiotic-drone-original-notes.pdf">Original notes (PDF)</a>.</p>
 
 <h2>Related work to spark ideas</h2>
-<p>Not a survey, just good reading next to this one: time-optimal and champion-level autonomous drone racing; how human pilots look and steer; haptic shared control and policy blending; trust in automation and the ironies of automation; the guidance hypothesis and faded feedback in motor learning; assist-as-needed robotic training; part-task training and chunking; Hick's law; learning skills from demonstrations; and RLHF and RLAIF, the names HLAIF answers. The paper has the references.</p>
+<p>Not a survey, just good reading next to this one: time-optimal and champion-level autonomous drone racing; how human pilots look and steer; haptic shared control and policy blending; trust in automation and the ironies of automation; the guidance hypothesis and faded feedback in motor learning; assist-as-needed robotic training; part-task training and chunking; Hick's law; learning skills from demonstrations; and RLHF and RLAIF, the ideas FADE turns around. The paper has the references.</p>
 
 <h2>A note on how this was made</h2>
 <p>The idea is the human author's, from notes that sat on a shelf for years. The simulator, harness, sweeps, figures, video, paper draft and this page were built in conversation with Claude Opus 5.5 (Anthropic), which wrote the implementation. The human author chose the direction, judged the behavior and made the calls. The broader framing, that robotics should aim at <i>ability, accessibility and achievability</i>, with symbiotic systems as one route there, is also the human author's.</p>

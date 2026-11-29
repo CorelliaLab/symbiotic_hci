@@ -80,10 +80,10 @@ if (run('lead')) {
   save('lead', { offsets, rows });
 }
 
-// ---- training: a learning beginner over 10 laps, with HLAIF vs no help vs help that never fades ----
+// ---- training: a learning beginner over 10 laps, with FADE vs no help vs help that never fades ----
 if (run('training')) {
   const conds = {
-    hlaif: { assist: 'adaptive', cues: true, cfg: {} },
+    fade: { assist: 'adaptive', cues: true, cfg: {} },
     none: { assist: 'off', cues: false, cfg: {} },
     nofade: { assist: 'adaptive', cues: true, cfg: { fadeN: 1e9, mastery: 2, streakFade: 1e9 } },
   };

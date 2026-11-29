@@ -22,7 +22,7 @@ FIG.mkdir(parents=True, exist_ok=True)
 
 INK, MUTED, GRID = "#2b2d35", "#6b6e78", "#e4e1d8"
 GOLD, TEAL, PLUM, RED, BLUE, GREEN = "#c99a1e", "#2f8f88", "#7a5c9e", "#c4453c", "#3d63d8", "#3a9a5b"
-COND = {"hlaif": ("HLAIF (help + cues, fading)", TEAL), "nofade": ("Help + cues, never fading", GOLD), "none": ("No help, no cues", MUTED)}
+COND = {"fade": ("FADE (help + cues, fading)", TEAL), "nofade": ("Help + cues, never fading", GOLD), "none": ("No help, no cues", MUTED)}
 ASSIST = {"off": ("Off", MUTED), "adaptive": ("Adaptive (intent-gated)", TEAL), "full": ("Full (co-pilot flies)", PLUM)}
 AXCOL = {"thr": GOLD, "pitch": PLUM, "roll": TEAL, "yaw": BLUE}
 SPEED = LinearSegmentedColormap.from_list("spd", ["#3d63d8", "#2fb3c9", "#3a9a5b", "#d4ac16", "#e2561b"])
@@ -199,7 +199,7 @@ def fig_training():
     fig, axs = plt.subplots(1, 4, figsize=(7.2, 2.6))
     panels = [("time", "lap time (s)"), ("auth", "co-pilot authority share"), ("cues", "cues per lap"), ("meanRating", "mean skill rating")]
     for ax, (key, lab) in zip(axs, panels):
-        for cond in ["none", "nofade", "hlaif"]:
+        for cond in ["none", "nofade", "fade"]:
             name, col = COND[cond]
             ms = [mstd([r[key] for r in D["rows"] if r["cond"] == cond and r["lap"] == l]) for l in laps]
             ax.errorbar(laps, [m for m, _ in ms], yerr=[s for _, s in ms], color=col, marker="o", ms=2.8, lw=1.4, capsize=1.5, label=name)

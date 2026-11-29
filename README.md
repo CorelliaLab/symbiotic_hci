@@ -8,7 +8,7 @@
 - It boosts only what they are already trying to do.
 - It cues each move a reaction time ahead with a directional pulse, then confirms it when they get it right.
 
-Over time it hands control back and fades out, until the pilot flies like a pro on their own. We call the loop **HLAIF, Human Learning from AI Feedback**: the inverse of RLHF. There, people train the AI; here, the AI trains the person. Skills are packaged as small, track-anchored *skill posts*, borrowing the Cinematic and Positional Action Packs idea from *The Last of Us Part II*. That keeps the whole system small and inspectable.
+Over time it hands control back and fades out, until the pilot flies like a pro on their own. We call the co-pilot **CrossFade**, after a DJ's crossfade: control and skill slide from the AI to the pilot over time. Its training loop is **FADE**, Feedback-Assisted Development of Expertise. It is the reverse of RLHF: there, people train the AI; here, the AI trains the person. Skills are packaged as small, track-anchored *skill posts*, borrowing the Cinematic and Positional Action Packs idea from *The Last of Us Part II*. That keeps the whole system small and inspectable.
 
 > **Status: perspective drafted.** The paper explains the maths of every component, from the vehicle model to fading, and points the next steps at hardware and a human retention study. All results come from scripted synthetic pilots, not people.
 

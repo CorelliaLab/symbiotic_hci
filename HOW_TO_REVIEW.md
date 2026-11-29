@@ -19,7 +19,7 @@ python3 paper/tools/check_refs.py
 | Full help: everyone ≈ 31 s, 12/12, authority 0.58 (beginner) and 0.72 (novice) | 12 | `results/assist.json` |
 | Hands-off 20 s: adaptive travels 0 m; full travels 93 m through 8 gates | 12 | `assist.json` → `handsOff` |
 | Response timing moves ~one-for-one with cue lead; default lead → 0.24 s early | 9, 12 | `results/lead.json`; `fig_lead` |
-| HLAIF: cues 11, 11, 7, 4, 2, then 0–2; authority 0.16 → 0.005; no-fade keeps 11 cues/lap | 11, 12 | `results/training.json`; `fig_training` |
+| FADE: cues 11, 11, 7, 4, 2, then 0–2; authority 0.16 → 0.005; no-fade keeps 11 cues/lap | 11, 12 | `results/training.json`; `fig_training` |
 | No-fade ends with the highest rating because it is rated under help | 12 | `results/training.json` (`meanRating`, lap 10) |
 
 The video's lap table (printed by `record_video.mjs`) is one seed of the same demo pilot and differs slightly from the 3-seed means.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the project video: the skill tree explained, then each phase of the HLAIF loop from the Watch demo.
+"""Render the project video: the skill tree explained, then each phase of the FADE loop from the Watch demo.
 
   node experiments/record_video.mjs   # frames of the real sim -> experiments/frames/
   node experiments/run_sweeps.mjs track rating
@@ -196,8 +196,8 @@ def fade_chart(laps, n):
 
 
 # ---------------- assemble ----------------
-card("Symbiotic Racer", "A co-pilot that teaches you to fly FPV, then lets go",
-     "HLAIF: Human Learning from AI Feedback\nThe AI trains the person, not the other way round", n=int(FPS * 4))
+card("CrossFade", "A co-pilot that teaches you to fly FPV, then lets go",
+     "Like a DJ crossfade, control slides from the AI to the pilot.\nIts training loop is FADE: Feedback-Assisted Development of Expertise.", n=int(FPS * 4))
 
 st = nframes
 everything = set(SK)

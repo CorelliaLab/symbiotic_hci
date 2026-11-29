@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the project video: the skill tree explained, then each phase of the HLAIF loop from the Watch demo.
+"""Render the project video: the skill tree explained, then each phase of the FADE loop from the Watch demo.
 
   node experiments/record_video.mjs   # frames of the real sim -> experiments/frames/
   node experiments/run_sweeps.mjs track rating
@@ -10,6 +10,7 @@ Explainer cards are drawn with matplotlib; the demo footage is the sim's own fra
 """
 import json
 import pathlib
+import textwrap
 import subprocess
 
 import matplotlib
@@ -46,8 +47,21 @@ def write(img_rgb_bytes, n=1):
         nframes += 1
 
 
+def check_fit():
+    """Fail loudly if any card text runs outside the frame."""
+    r = fig.canvas.get_renderer()
+    texts = list(fig.texts) + [t for ax in fig.axes for t in ax.texts]
+    for t in texts:
+        if not t.get_text().strip():
+            continue
+        bb = t.get_window_extent(r)
+        if bb.x0 < 4 or bb.y0 < 4 or bb.x1 > W - 4 or bb.y1 > H - 4:
+            raise SystemExit(f"text out of frame: {t.get_text()[:60]!r} {bb}")
+
+
 def emit(n=1):
     fig.canvas.draw()
+    check_fit()
     rgba = Image.frombuffer("RGBA", fig.canvas.get_width_height(), bytes(fig.canvas.buffer_rgba()))
     write(rgba.convert("RGB").tobytes(), n)
 
@@ -60,7 +74,7 @@ def card(title, sub="", small="", n=FPS * 3):
     fig.clf()
     fig.text(0.5, 0.57, title, ha="center", va="center", color=INK, fontsize=40, fontweight="semibold")
     if sub:
-        fig.text(0.5, 0.45, sub, ha="center", va="center", color=DIM, fontsize=18)
+        fig.text(0.5, 0.45, textwrap.fill(sub, 70), ha="center", va="center", color=DIM, fontsize=18)
     if small:
         fig.text(0.5, 0.2, small, ha="center", va="center", color=DIM, fontsize=13, linespacing=1.6)
     emit(n)
@@ -70,7 +84,7 @@ def chapter(num, title, sub, n=int(FPS * 2.0)):
     fig.clf()
     fig.text(0.08, 0.56, num, color=CYAN, fontsize=22, fontweight="semibold")
     fig.text(0.08, 0.47, title, color=INK, fontsize=34, fontweight="semibold")
-    fig.text(0.08, 0.39, sub, color=DIM, fontsize=16)
+    fig.text(0.08, 0.39, textwrap.fill(sub, 78), color=DIM, fontsize=16, va="top", linespacing=1.5)
     emit(n)
 
 
@@ -182,8 +196,8 @@ def fade_chart(laps, n):
 
 
 # ---------------- assemble ----------------
-card("Symbiotic Racer", "A co-pilot that teaches you to fly FPV, then lets go",
-     "HLAIF: Human Learning from AI Feedback\nThe AI trains the person, not the other way round", n=int(FPS * 4))
+card("CrossFade", "A co-pilot that teaches you to fly FPV, then lets go",
+     "Like a DJ crossfade, control slides from the AI to the pilot.\nIts training loop is FADE: Feedback-Assisted Development of Expertise.", n=int(FPS * 4))
 
 st = nframes
 everything = set(SK)

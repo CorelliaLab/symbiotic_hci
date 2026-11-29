@@ -56,9 +56,9 @@ The confirm is a short, *terminal* knowledge-of-results signal, given right afte
 - The **reaction-time probe** uses 8 alternatives (4 axes × 2 directions), the same choice set as in-flight cues. Per Hick, a 2-choice probe would underestimate the lead time needed.
 - **Level 2 (k-means) discovery** is deferred. Niekum et al. is the better-grounded route than plain k-means, because it models time. See the open questions in `workspace/README.md`.
 
-## 5. The name: HLAIF, Human Learning from AI Feedback
+## 5. The name: CrossFade and FADE
 
-The original notes called the loop "RLAF", an inversion of RLHF (`christiano2017deep`): an AI giving feedback to *train a human*. "RLAIF", reinforcement learning from AI feedback, is already taken. It means AI feedback training *another AI* (`bai2022constitutional`). We settled on **HLAIF, Human Learning from AI Feedback**, which keeps the inversion and puts the human in the learner's seat: in RLHF people train the model; in HLAIF the model trains the person. Mechanically, what the prototype does is closer to classic **operant shaping**, with a cue (discriminative stimulus), a response, and an immediate confirm (reinforcer), faded over time. The motor-learning literature above covers it better than the RL literature does.
+The original notes called the loop "RLAF", an inversion of RLHF (`christiano2017deep`): an AI giving feedback to *train a human*. "RLAIF", reinforcement learning from AI feedback, is already taken. It means AI feedback training *another AI* (`bai2022constitutional`). We first used *HLAIF* (Human Learning from AI Feedback), but it doesn't roll off the tongue and leans on readers knowing RLHF. The names now are **CrossFade** for the co-pilot, after a DJ's crossfade, where control slides from the AI to the pilot over time, and **FADE**, *Feedback-Assisted Development of Expertise*, for its training loop. Mechanically, what the prototype does is closer to classic **operant shaping**, with a cue (discriminative stimulus), a response, and an immediate confirm (reinforcer), faded over time. The motor-learning literature above covers it better than the RL literature does.
 
 ## 6. CAPs and PAPs (inspiration)
 

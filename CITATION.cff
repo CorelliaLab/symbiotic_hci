@@ -5,7 +5,7 @@ type: software
 license: MIT
 repository-code: "https://github.com/CorelliaLab/symbiotic_hci"
 url: "https://corellialab.github.io/symbiotic_hci/"
-keywords: ["HLAIF", "shared control", "haptic guidance", "motor learning", "drone racing"]
+keywords: ["CrossFade", "FADE", "shared control", "haptic guidance", "motor learning", "drone racing"]
 authors:
   - family-names: "Simmons"
     given-names: "Von"

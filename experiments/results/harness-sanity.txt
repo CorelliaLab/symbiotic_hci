@@ -1,0 +1,11 @@
+track 355 m, reference lap 30.78 s, 11 beats
+expert       off      30.7s 12/12 | 30.7s 12/12 | 30.7s 12/12
+expert       adaptive 30.7s 12/12 | 30.7s 12/12 | 30.7s 12/12
+skilled      off      31.3s 12/12 | 31.2s 12/12 | 31.2s 12/12
+skilled      adaptive 31.3s 12/12 | 31.1s 12/12 | 31.1s 12/12
+intermediate off      42.8s 8/12 | 44.1s 8/12 | 42.3s 11/12
+intermediate adaptive 42.8s 8/12 | 33.0s 11/12 | 33.5s 12/12
+beginner     off      54.2s 8/12 | 55.2s 10/12 | 54.0s 8/12
+beginner     adaptive 53.2s 8/12 | 39.0s 10/12 | 37.9s 8/12
+novice       off      88.2s 4/12 | 94.3s 2/12 | 92.6s 5/12
+novice       adaptive 97.5s 4/12 | 50.7s 8/12 | 54.5s 6/12

@@ -1,9 +1,11 @@
 cff-version: 1.2.0
 message: "If this project sparks something for you, please cite it."
-title: "Symbiotic HCI: a co-pilot that teaches you to race (work in progress)"
+title: "Symbiotic Racer: A Co-Pilot That Teaches Novices to Fly FPV, Then Lets Go"
 type: software
 license: MIT
 repository-code: "https://github.com/CorelliaLab/symbiotic_hci"
+url: "https://corellialab.github.io/symbiotic_hci/"
+keywords: ["HLAIF", "shared control", "haptic guidance", "motor learning", "drone racing"]
 authors:
   - family-names: "Simmons"
     given-names: "Von"

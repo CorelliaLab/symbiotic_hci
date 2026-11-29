@@ -3,24 +3,223 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Symbiotic Racer</title>
+<title>Symbiotic Racer: A Co-Pilot That Teaches Novices to Fly FPV, Then Lets Go</title>
+<meta name="description" content="A perspective on HLAIF, Human Learning from AI Feedback: a drone-racing co-pilot that rates a novice on one lap, cues each move a reaction time ahead, boosts only what they are already doing, and fades out. Browser simulator, sweeps, paper and video.">
+<meta property="og:title" content="Symbiotic Racer: A Co-Pilot That Teaches Novices to Fly FPV, Then Lets Go">
+<meta property="og:image" content="figures/fig_teaser.png">
 <style>
-:root{color-scheme:light}
-body{margin:0;background:#faf8f4;color:#253042;font:18px/1.6 Georgia,serif}
-main{max-width:720px;margin:0 auto;padding:48px 16px}
-h1{font:600 34px/1.15 system-ui,sans-serif;margin:0 0 8px}
-.k{font:600 13px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7a6a55}
-a{color:#1b6ca8}
+  :root{
+    --bg:#f7f4ee; --card:#fffdf9; --ink:#2b2d35; --muted:#6b6e78; --line:#e4ded2;
+    --teal:#2f8f88; --teal-soft:#e3f1ef; --gold:#c99a1e; --gold-soft:#f6edd2;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:17px/1.65 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+  .sans{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
+  main{max-width:880px;margin:0 auto;padding:56px 22px 40px}
+  header{text-align:center}
+  .kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:600}
+  h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:.35em 0 .3em;font-weight:600}
+  .tagline{color:var(--muted);font-size:clamp(16px,2.4vw,19px);margin:0 auto 1.4em;max-width:640px;font-style:italic}
+  .authors{font-size:16px;line-height:1.9}
+  .authors .ai{color:var(--muted);font-size:15px}
+  .buttons{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:26px 0 8px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;
+    background:var(--ink);color:#fff;text-decoration:none;font-size:15px;font-weight:500}
+  .btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+  .btn:hover{opacity:.88}
+  figure{margin:36px 0}
+  figure img,video{width:100%;display:block;border-radius:12px;border:1px solid var(--line);background:#1b1c20}
+  figure img.light{background:#fff}
+  figcaption{color:var(--muted);font-size:14.5px;margin-top:10px;line-height:1.5}
+  h2{font-size:26px;font-weight:600;margin:56px 0 14px;padding-top:6px}
+  h2::before{content:"";display:block;width:36px;height:3px;background:var(--gold);border-radius:2px;margin-bottom:14px}
+  h3{font-weight:600}
+  p{margin:0 0 1em}
+  .abstract{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;text-align:justify;hyphens:auto}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:transform .15s,border-color .15s}
+  a.card:hover{transform:translateY(-2px);border-color:var(--teal)}
+  .card .go{margin-top:auto;padding-top:12px;font-size:14px;font-weight:600;color:var(--teal)}
+  .card.featured{border:1.5px solid var(--teal);background:linear-gradient(180deg,var(--teal-soft),var(--card) 70%);box-shadow:0 4px 14px rgba(47,143,136,.12)}
+  .card.featured .go{display:inline-block;align-self:flex-start;background:var(--teal);color:#fff;border-radius:999px;padding:6px 14px;margin-top:14px}
+  .card .tag{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);font-weight:600}
+  .card h3{margin:.3em 0 .35em;font-size:19px}
+  .card p{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+  .card img{width:100%;border-radius:8px;border:1px solid var(--line);margin-top:10px;background:#0b1016}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:640px){.two{grid-template-columns:1fr} main{padding-top:36px} .abstract{text-align:left;padding:18px}}
+  .nw{white-space:nowrap} .narrow{max-width:640px;margin-left:auto;margin-right:auto}
+  pre{background:#25272e;color:#e9e6de;border-radius:12px;padding:18px 20px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:0}
+  .copy{float:right;font-size:13px;border:1px solid #4a4d57;background:transparent;color:#e9e6de;border-radius:6px;padding:3px 10px;cursor:pointer}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--gold-soft);padding:1px 5px;border-radius:4px}
+  .note{background:var(--teal-soft);border-radius:14px;padding:18px 22px}
+  .eq{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 1em;overflow-x:auto}
+  ul{padding-left:1.2em} li{margin:.3em 0}
+  footer{border-top:1px solid var(--line);margin-top:64px;padding-top:22px;color:var(--muted);font-size:14px;text-align:center}
+  footer a,main a:not(.btn):not(.card){color:var(--teal)}
+  .yt{position:relative;padding-top:56.25%;border-radius:10px;overflow:hidden;margin-top:10px;background:#000}
+  .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .phase{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;align-items:center;margin:26px 0}
+  .phase img{width:100%;border-radius:10px;border:1px solid var(--line);background:#0b1016;display:block}
+  .phase .num{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-weight:600}
+  .phase h3{margin:.2em 0 .3em;font-size:21px}
+  .phase p{margin:0;font-size:16px}
+  @media (max-width:640px){.phase{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <main>
-  <div class="k">Perspective · in progress</div>
-  <h1>Symbiotic Racer</h1>
-  <p>A co-pilot that teaches you to race, then gets out of the way. The project page will follow the slugbot layout once the perspective is written.</p>
-  <p><a href="sims/v0-symbiotic-racer.html"><b>Fly the prototype (v0) &rarr;</b></a></p>
-  <p>Best in desktop Chrome with a gamepad (Mode 2). Keyboard works too: <b>W/S</b> throttle, <b>A/D</b> yaw, arrow keys for pitch and roll. Press <b>Calibrate</b> to start.</p>
-  <p><a href="https://github.com/CorelliaLab/symbiotic_hci">Code</a> · <a href="https://github.com/CorelliaLab/symbiotic_hci/tree/main/workspace">Workspace notes</a></p>
+
+<header>
+  <div class="kicker sans">Perspective · November 2026</div>
+  <h1>Symbiotic Racer: A Co-Pilot That Teaches Novices to Fly FPV, Then Lets Go</h1>
+  <p class="tagline">Could someone who has never held a game controller fly a racing line on day one, and then keep getting better until they don't need help at all?</p>
+  <div class="authors sans">
+    <span class="nw">Von Simmons<sup>*</sup></span> &nbsp;·&nbsp;
+    <span class="nw">Claude Opus 5.5<sup>†</sup></span><br>
+    <span class="ai"><sup>*</sup>Independent researcher · Contact: <a href="https://github.com/CorelliaLab/symbiotic_hci/issues">open an issue</a><br><sup>†</sup>Anthropic, AI collaborator (implementation)</span>
+  </div>
+  <div class="buttons sans">
+    <a class="btn" href="symbiotic-drone-perspective.pdf">Paper (PDF)</a>
+    <a class="btn alt" href="#video">Video</a>
+    <a class="btn alt" href="#try">Simulation</a>
+    <a class="btn alt" href="#inspirations">Inspirations</a>
+    <a class="btn alt" href="https://github.com/CorelliaLab/symbiotic_hci">Code</a>
+  </div>
+</header>
+
+<figure>
+  <img src="figures/fig_teaser.png" alt="The simulator: first-person view with a cue arrow, the skill tree colored by rating, and a third-person view of the track">
+  <figcaption>The browser simulator during a training lap. Top left: the pilot's view, with the next gate and the co-pilot's cue. Top right: the skill tree, colored by the pilot's current rating. Bottom: the track from behind the drone.</figcaption>
+</figure>
+
+<h2>Abstract</h2>
+<div class="abstract">
+Most people who pick up a first-person-view (FPV) racing drone crash it within seconds. We ask what it would take for someone who has never held a game controller to fly a race line on their first day, and then keep improving until they no longer need help. We describe a <em>symbiotic co-pilot</em> built from four parts. An expert controller computes, at every instant, the stick inputs a strong pilot would make. A hand-written skill tree breaks racing into thirteen skills, and each skill is anchored to the track as a short <em>skill post</em>: a few timed stick movements (beats), an idea we borrow from the ally AI of <i>The Last of Us Part II</i>. A one-lap calibration measures the pilot's reaction time and rates every skill. During training, the co-pilot cues each beat one reaction time ahead with a directional pulse on the stick, confirms it when the pilot gets it right, and blends in expert input only along axes where the pilot is already pushing the right way. As ratings rise, cues and help fade. We call this loop <b>Human Learning from AI Feedback (HLAIF)</b>: the inverse of reinforcement learning from human feedback, where people train a model, because here the model trains the person. In simulation the help is invisible to an expert (0.4% of stick authority), cuts a beginner's lap from 54 s to 40 s while staying a minority partner, and withdraws itself: cues fall from 11 per lap to between 0 and 2 within six laps. These are scripted synthetic pilots, not people. We release the simulator, the sweeps and figures, and a plan for taking the system to hardware and to a human retention study.
+</div>
+
+<h2 id="video">Video</h2>
+<video controls playsinline preload="metadata" poster="media/poster.jpg">
+  <source src="media/symbiotic-racer.mp4" type="video/mp4">
+</video>
+<figcaption>About a minute and three quarters: what the skill tree means, then each phase of HLAIF from the simulator's <b>Watch demo</b>, ending with the co-pilot letting go over ten laps. Every frame of flight is the real simulator, flown by its simulated beginner.</figcaption>
+
+<h2>HLAIF, phase by phase</h2>
+<p>In RLHF, people give feedback and an AI learns. HLAIF turns that around: the AI gives the feedback and the <em>person</em> learns. The co-pilot's whole job is to make itself unnecessary.</p>
+
+<div class="phase">
+  <img src="media/gifs/1-skill-tree.gif" alt="Animation of the skill tree lighting up tier by tier" loading="lazy">
+  <div><div class="num sans">The map</div><h3>A skill tree for racing</h3><p>Thirteen skills, from <i>stick basics</i> at the root, through throttle, heading, pitch &amp; roll, to manoeuvres like the braking turn and slalom, and the <i>racing line</i> on top. Manoeuvres live at <b>skill posts</b> on the track: a couple of timed stick moves before a gate, placed where the ideal line starts asking for them.</p></div>
+</div>
+<div class="phase">
+  <img src="media/gifs/2-reaction-test.gif" alt="Reaction probes: a cue arrow appears on a stick and the pilot pushes that way" loading="lazy">
+  <div><div class="num sans">Phase 1</div><h3>Reaction test</h3><p>Six pulses on random stick directions. The co-pilot times the responses, and from then on fires every cue one reaction time (plus a margin) before the move is needed.</p></div>
+</div>
+<div class="phase">
+  <img src="media/gifs/3-rating-lap.gif" alt="The rating lap, flown without cues or help" loading="lazy">
+  <div><div class="num sans">Phase 2</div><h3>Rating lap</h3><p>One lap with no cues and no help, apart from a floor that stops a crash into the ground. Every post and gate scores a skill, and the tree lights up red, amber and green.</p></div>
+</div>
+<div class="phase">
+  <img src="media/gifs/4-cue-confirm.gif" alt="Training: cue arrows before each move and green confirmations after" loading="lazy">
+  <div><div class="num sans">Phase 3</div><h3>Cue, act, confirm</h3><p>Before each beat, a directional pulse says which way to push. A correct move gets an immediate confirm. Meanwhile the co-pilot blends in expert input, but only along axes where the pilot is already pushing the right way.</p></div>
+</div>
+<div class="phase">
+  <img src="media/gifs/5-fading.gif" alt="Later laps: the tree turns green and the cues go quiet" loading="lazy">
+  <div><div class="num sans">Phase 4</div><h3>Letting go</h3><p>A beat stops being cued once its skill is rated above 75% and the pilot has hit it three times running. Help shrinks with every clean repetition. Within six laps the simulated beginner flies almost uncued, with the co-pilot holding about 1% of the sticks.</p></div>
+</div>
+
+<h3 class="sans" style="font-size:18px;margin:30px 0 10px">The one equation to remember</h3>
+<div class="eq">u<sub>applied</sub> = u<sub>pilot</sub> + α · g · (u<sub>expert</sub> − u<sub>pilot</sub>)</div>
+<p>α is how much help this skill still gets: 0.8 × (1 − rating) × e<sup>−clean reps / 6</sup>. g is the <b>intent gate</b>: 1 if the pilot is pushing the way the expert would, 0.15 if they push the other way, and 0 if their hands are off (except throttle). The co-pilot never starts a manoeuvre on its own. The paper writes out the maths for every other part: the vehicle, the reference line and speed profile, the expert's inverse model, automatic beat placement, scoring and ratings, cue timing, and fading.</p>
+
+<h2 id="try">Try it in your browser</h2>
+<div class="grid sans">
+  <a class="card featured" href="sims/v0-symbiotic-racer.html"><div class="tag">v0</div><h3>Symbiotic Racer</h3><p>Press <b>Watch demo</b> to see a simulated beginner go through all four phases. Press any key or move a stick to take over. Or press <b>Calibrate</b> to fly it yourself. One HTML file, no install.</p><span class="go">Fly the simulator →</span></a>
+  <div class="card"><div class="tag">Controls</div><h3>Gamepad or keyboard</h3><p>Best in desktop Chrome with a gamepad (Mode 2), which also gives you rumble cues. Keyboard: <b>W/S</b> throttle, <b>A/D</b> yaw, arrow keys for pitch and roll. Click any skill on the tree to drill it.</p></div>
+</div>
+
+<h2>What we found in simulation</h2>
+<p>Every number comes from the simulator's own code, run headless with scripted pilots: delayed, scaled, noisy copies of the expert. They are stand-ins for people, so these figures show that the mechanism behaves as designed, not that people learn faster.</p>
+<div class="two">
+  <figure style="margin:0"><img class="light" src="figures/fig_assist.png" alt="Lap time, gates and authority share for five pilots under no, adaptive and full assistance"><figcaption>Intent-gated help (teal) shortens weaker pilots' laps while the co-pilot holds a small share of the sticks. Full help (purple) gets everyone round by taking over.</figcaption></figure>
+  <figure style="margin:0"><img class="light" src="figures/fig_rating.png" alt="Heatmap of skill ratings for five pilots after one lap"><figcaption>One unaided lap separates five pilots, from expert to novice, skill by skill.</figcaption></figure>
+</div>
+<figure>
+  <img class="light" src="figures/fig_training.png" alt="Ten laps under HLAIF, help that never fades, and no help">
+  <figcaption>Ten laps of a learning simulated beginner. HLAIF (teal) fades its cues and its share of control as ratings rise; the same help without fading (gold) keeps cueing all 11 beats every lap. The pilot's improvement is scripted and identical in every condition, which is why lap times converge.</figcaption>
+</figure>
+<div class="two">
+  <figure style="margin:0"><img class="light" src="figures/fig_signals.png" alt="Reference speed and axis-demand signals with beat onsets"><figcaption>Beats are placed automatically, where the ideal line's demand on an axis first reaches 30% of its peak.</figcaption></figure>
+  <figure style="margin:0"><img class="light" src="figures/fig_lead.png" alt="Response timing vs cue lead offset"><figcaption>Response timing moves one-for-one with the cue lead, so lead time is a per-pilot dial worth tuning.</figcaption></figure>
+</div>
+
+<h2>Toward hardware</h2>
+<p>This project stops at the simulator. The paper lays out the next steps for anyone who wants to take it further:</p>
+<ul>
+  <li><b>A stick that can push.</b> A force-feedback gimbal in a standard radio, so a cue is a real directional pulse under the thumb and help is a light spring the pilot can always overpower.</li>
+  <li><b>Real thumbs, simulated drone.</b> Run the same loop against a desktop FPV simulator with that radio, to test the haptic channel and timing at no risk.</li>
+  <li><b>A real quad in angle mode.</b> Motion capture or onboard visual-inertial odometry for state, the co-pilot on the ground station between radio and transmitter, a small ducted quad in a netted space.</li>
+  <li><b>The human study.</b> Beginners in three groups (HLAIF, never-fading help, practice alone), all tested without help the next day and on a new track. That is the experiment that answers whether this teaches people.</li>
+</ul>
+
+<h2>Use it with your AI agent</h2>
+<div class="note">
+<p>This repo is meant to be handed to a coding agent as a starting brief. <a href="https://github.com/CorelliaLab/symbiotic_hci/blob/main/AGENTS.md"><code>AGENTS.md</code></a> explains the model with names that match the code, the house rules, the open questions, and good first tasks.</p>
+<pre class="sans" style="margin-top:10px"><code style="background:none;padding:0;color:inherit">git clone https://github.com/CorelliaLab/symbiotic_hci
+cd symbiotic_hci
+node experiments/run_sweeps.mjs all && python3 experiments/plot.py
+# then tell your agent:
+"Read AGENTS.md and pick an open question."</code></pre>
+</div>
+
+<h2 id="inspirations">Inspirations</h2>
+<p>Three videos started this line of thought. <b>They are not part of this project's work</b>, and they belong to their creators; they are credited here so you can see where the idea came from.</p>
+<div class="two">
+  <div class="card">
+    <div class="tag sans">The sport</div>
+    <div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/pZ0viMxYDA4" title="Drone Racing League in Dubai (Bloomberg)" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+    <p class="sans" style="margin-top:10px"><b style="color:var(--ink)">Drone racing in Dubai</b>, Bloomberg. What expert FPV racing looks like, and how far it is from a first-day pilot.</p>
+  </div>
+  <div class="card">
+    <div class="tag sans">The expert</div>
+    <div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/EtRXay2kqtc" title="Human versus autonomous drone racing (University of Zurich)" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+    <p class="sans" style="margin-top:10px"><b style="color:var(--ink)">Human versus autonomous drone racing</b>, University of Zurich Robotics and Perception Group. If a machine can fly the line this well, can it teach a person to?</p>
+  </div>
+</div>
+<div class="card" style="margin-top:16px">
+  <div class="tag sans">The structure</div>
+  <div class="two" style="align-items:start">
+    <div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/BghECmeLda0?start=1107" title="AI and Games #70: The Last of Us Part II, from 18:27" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+    <div>
+      <img src="media/inspiration/tlou2-posts-gdc2021.png" alt="The post system used by The Last of Us Part II's ally AI" loading="lazy" style="margin-top:10px">
+    </div>
+  </div>
+  <p class="sans" style="margin-top:10px"><b style="color:var(--ink)">Cinematic and Positional Action Packs in <i>The Last of Us Part II</i></b>, <i>AI and Games</i> #70 (from 18:27), covering Bryan Collinsworth and Michal Mach's GDC 2021 talk <a href="https://gdcvault.com/play/1027207/Bringing-Allies-to-Life-in">Bringing Allies to Life</a>. Hand-placed posts that tell the ally AI what to do where became our <b>skill posts</b>. Screenshot: a frame from the video, shown for commentary.</p>
+</div>
+<p style="margin-top:18px">And the original shelved notes, before any code: the inverted skill tree, the three levels of augmentation, discovery and calibration, and links on haptics and trust. <a href="media/inspiration/symbiotic-drone-original-notes.pdf">Original notes (PDF)</a>.</p>
+
+<h2>Related work to spark ideas</h2>
+<p>Not a survey, just good reading next to this one: time-optimal and champion-level autonomous drone racing; how human pilots look and steer; haptic shared control and policy blending; trust in automation and the ironies of automation; the guidance hypothesis and faded feedback in motor learning; assist-as-needed robotic training; part-task training and chunking; Hick's law; learning skills from demonstrations; and RLHF and RLAIF, the names HLAIF answers. The paper has the references.</p>
+
+<h2>A note on how this was made</h2>
+<p>The idea is the human author's, from notes that sat on a shelf for years. The simulator, harness, sweeps, figures, video, paper draft and this page were built in conversation with Claude Opus 5.5 (Anthropic), which wrote the implementation. The human author chose the direction, judged the behavior and made the calls. The broader framing, that robotics should aim at <i>ability, accessibility and achievability</i>, with symbiotic systems as one route there, is also the human author's.</p>
+
+<h2>Citation</h2>
+<pre><button class="copy sans" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('bib').innerText);this.textContent='Copied'">Copy</button><code id="bib" style="background:none;padding:0;color:inherit">@misc{symbioticracer2026,
+  title  = {Symbiotic Racer: A Co-Pilot That Teaches Novices to Fly {FPV}, Then Lets Go},
+  author = {Simmons, Von and {Claude Opus 5.5}},
+  year   = {2026},
+  month  = nov,
+  note   = {Perspective},
+  url    = {https://corellialab.github.io/symbiotic_hci/}
+}</code></pre>
+
+<footer class="sans">
+  Code under <a href="https://github.com/CorelliaLab/symbiotic_hci/blob/main/LICENSE">MIT</a>; text, figures and video under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Embedded videos and the screenshot belong to their creators.<br>
+  Page style inspired by Disney Research project pages.
+</footer>
 </main>
 </body>
 </html>

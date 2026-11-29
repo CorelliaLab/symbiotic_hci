@@ -14,7 +14,9 @@ Over time it hands control back and fades out, until the pilot flies like a pro 
 
 ## Try it
 
-**Live:** https://corellialab.github.io/symbiotic_hci/sims/v0-symbiotic-racer.html (or open [`workspace/sim/v0-symbiotic-racer.html`](workspace/sim/v0-symbiotic-racer.html) locally). It is one file, with no install and no build step. Press **Calibrate**.
+**[▶ Try it live](https://corellialab.github.io/symbiotic_hci/)** opens the project page. From there, **Fly the prototype** opens the sim, or go straight to the [sim itself](https://corellialab.github.io/symbiotic_hci/sims/v0-symbiotic-racer.html). Press **Watch demo** to see a simulated beginner fly it first, or **Calibrate** to take the sticks.
+
+To run it offline, download [`workspace/sim/v0-symbiotic-racer.html`](workspace/sim/v0-symbiotic-racer.html) and open it in a browser. It is a single file, with no install and no build step.
 
 ## What's here
 
